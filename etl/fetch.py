@@ -78,13 +78,13 @@ def read_table(content: bytes, fmt: str, url: str) -> pd.DataFrame:
 
 # Map each source's column names to a common schema by keyword.
 COLS = {
-    "supplier": ["toimittaja", "toimittajan nimi", "supplier"],
-    "ytunnus": ["y-tunnus toimittaja", "toimittajan y-tunnus", "y-tunnus_toimittaja", "toimittaja y-tunnus", "y-tunnus"],
-    "amount": ["veroton rivin osuus", "veroton hinta", "veroton summa", "summa (veroton)", "veroton"],
+    "supplier": ["toimittaja", "toimittajan nimi", "toimittaja_nimi", "supplier"],
+    "ytunnus": ["y-tunnus toimittaja", "toimittaja_y_tunnus", "toimittajan y-tunnus", "y-tunnus_toimittaja", "toimittaja y-tunnus", "y-tunnus"],
+    "amount": ["veroton rivin osuus", "tiliointisumma", "veroton hinta", "veroton summa", "summa (veroton)", "veroton"],
     "date": ["tositepäivä", "tositepvm", "laskun päivämäärä", "päivämäärä", "maksupäivä"],
     "account_no": ["tili nro", "tili", "tilinumero", "kirjanpidon tili"],
-    "account": ["tilin nimi", "tili nimi", "tilin selite"],
-    "cost_centre": ["kustannuspaikan nimi", "kustannuspaikka"],
+    "account": ["tilin nimi", "tili nimi", "tilin selite", "tuote_palveluryhma"],
+    "cost_centre": ["kustannuspaikan nimi", "kustannuspaikka", "hankintayksikko"],
     "unit": ["kunta", "nimi", "organisaatio", "yksikkö"],
 }
 
@@ -187,7 +187,8 @@ def fetch_pohde() -> pd.DataFrame:
                     report.append(f"## Tutkihankintoja {y}\n\n{res['url']}\n\ncolumns: "
                                   + ", ".join(f"`{c}`" for c in ch.columns) + "\n")
                     first = False
-                mask = ch.apply(lambda s: s.astype(str).str.contains(TUTKIHANKINTOJA_BUYER, regex=False)).any(axis=1)
+                # Keep rows where the wellbeing county is the buyer (not the supplier).
+                mask = ch["ylaorganisaatio"].fillna("").str.strip().eq(TUTKIHANKINTOJA_BUYER)
                 if mask.any():
                     parts.append(ch[mask])
     if not parts:
