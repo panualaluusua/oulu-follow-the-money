@@ -2,6 +2,10 @@ name: Fetch open data
 
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: "Parts to fetch (invoices pohde ted)"
+        default: "invoices pohde ted"
 
 permissions:
   contents: write
@@ -16,11 +20,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r etl/requirements.txt
-      - run: python -m etl.fetch
+      - run: python -m etl.fetch ${{ inputs.parts }}
       - name: Commit aggregated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/agg
           git diff --cached --quiet || git commit -m "Update aggregated open data"
+          git pull --rebase
           git push

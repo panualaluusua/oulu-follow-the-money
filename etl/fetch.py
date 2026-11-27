@@ -79,13 +79,13 @@ def read_table(content: bytes, fmt: str, url: str) -> pd.DataFrame:
 # Map each source's column names to a common schema by keyword.
 COLS = {
     "supplier": ["toimittaja", "toimittajan nimi", "supplier"],
-    "ytunnus": ["toimittajan y-tunnus", "y-tunnus_toimittaja", "toimittaja y-tunnus", "y-tunnus"],
+    "ytunnus": ["y-tunnus toimittaja", "toimittajan y-tunnus", "y-tunnus_toimittaja", "toimittaja y-tunnus", "y-tunnus"],
     "amount": ["veroton rivin osuus", "veroton hinta", "veroton summa", "summa (veroton)", "veroton"],
     "date": ["tositepäivä", "tositepvm", "laskun päivämäärä", "päivämäärä", "maksupäivä"],
     "account_no": ["tili nro", "tili", "tilinumero", "kirjanpidon tili"],
     "account": ["tilin nimi", "tili nimi", "tilin selite"],
-    "cost_centre": ["kustannuspaikka", "kustannuspaikan nimi"],
-    "unit": ["kunta", "organisaatio", "yksikkö"],
+    "cost_centre": ["kustannuspaikan nimi", "kustannuspaikka"],
+    "unit": ["kunta", "nimi", "organisaatio", "yksikkö"],
 }
 
 
@@ -172,10 +172,15 @@ def fetch_pohde() -> pd.DataFrame:
         if y not in YEARS or y < 2023:  # Pohde data starts in 2023
             continue
         print(f"Tutkihankintoja {y}: {res['url']}")
-        with get(res["url"], stream=True) as r:
-            r.raw.decode_content = True
-            sep = "\t" if res["format"] == "tsv" else None
-            chunks = pd.read_csv(r.raw, sep=sep, engine="python", dtype=str, chunksize=200_000)
+        path = RAW / f"tutkihankintoja_{y}.csv"
+        with get(res["url"], stream=True) as r, open(path, "wb") as fh:
+            for block in r.iter_content(1 << 20):
+                fh.write(block)
+        with open(path, encoding="utf-8-sig", errors="replace") as fh:
+            head = fh.readline()
+        sep = "\t" if head.count("\t") > head.count(";") and head.count("\t") > head.count(",") else (";" if head.count(";") > head.count(",") else ",")
+        with open(path, encoding="utf-8-sig", errors="replace") as fh:
+            chunks = pd.read_csv(fh, sep=sep, dtype=str, chunksize=200_000, on_bad_lines="skip")
             first = True
             for ch in chunks:
                 if first:
@@ -188,7 +193,7 @@ def fetch_pohde() -> pd.DataFrame:
     if not parts:
         return pd.DataFrame()
     df = pd.concat(parts, ignore_index=True)
-    df.head(2000).to_csv(RAW / "pohde_raw_sample.csv", index=False)
+    df.head(500).to_csv(AGG / "pohde_raw_sample.csv", index=False)
     return aggregate(normalise(df, TUTKIHANKINTOJA_BUYER))
 
 
@@ -208,7 +213,10 @@ def fetch_ted() -> pd.DataFrame:
                 pub = n["publication-number"]
                 title = n.get("notice-title") or {}
                 title = title.get("fin") or next(iter(title.values()), "") if isinstance(title, dict) else str(title)
-                winners = parse_winners(pub)
+                names = n.get("winner-name") or {}
+                names = (names.get("fin") or next(iter(names.values()), [])) if isinstance(names, dict) else []
+                ids = n.get("winner-identifier") or []
+                winners = list(zip(names, ids + [None] * (len(names) - len(ids)))) if names else parse_winners(pub)
                 for name, yt in winners or [("", None)]:
                     rows.append({"buyer": buyer, "notice": pub, "date": (n.get("publication-date") or "")[:10],
                                  "title": title, "cpv": " ".join(sorted(set(n.get("classification-cpv") or []))),
@@ -219,12 +227,17 @@ def fetch_ted() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+TED_STATS = {"xml_ok": 0, "xml_failed": 0}
+
+
 def parse_winners(pub: str) -> list[tuple[str, str | None]]:
     """Winners from the notice XML: pre-eForms CONTRACTOR blocks or eForms organisations."""
     try:
         xml = get(f"https://ted.europa.eu/en/notice/{pub}/xml").text
     except RuntimeError:
+        TED_STATS["xml_failed"] += 1
         return []
+    TED_STATS["xml_ok"] += 1
     out = [(m[1].strip(), (m[2] or "").strip() or None) for m in re.finditer(
         r"<CONTRACTOR>.*?<OFFICIALNAME>([^<]+)</OFFICIALNAME>(?:.*?<NATIONALID>([^<]+)</NATIONALID>)?.*?</CONTRACTOR>",
         xml, re.S)]
@@ -243,26 +256,32 @@ def parse_winners(pub: str) -> list[tuple[str, str | None]]:
     return [orgs[t] for t in tenderers if t in orgs]
 
 
-def main() -> None:
+def main(parts: list[str]) -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     AGG.mkdir(parents=True, exist_ok=True)
-    inv = fetch_invoices()
-    try:
-        pohde = fetch_pohde()
-        if len(pohde):
-            inv = pd.concat([inv, pohde], ignore_index=True)
-    except Exception as e:  # noqa: BLE001
-        report.append(f"## Tutkihankintoja FAILED\n\n{e}\n")
-    inv.to_csv(AGG / "invoices.csv.gz", index=False, compression="gzip")
-    try:
-        fetch_ted().to_csv(AGG / "ted_awards.csv", index=False)
-    except Exception as e:  # noqa: BLE001
-        report.append(f"## TED FAILED\n\n{e}\n")
-    summary = inv.groupby(["buyer", inv["month"].str[:4]])["eur"].agg(["sum", "count"])
-    report.append("## Aggregated totals\n\n" + summary.to_markdown() + "\n")
-    (AGG / "schema_report.md").write_text("\n".join(report), encoding="utf-8")
+    parts = parts or ["invoices", "pohde", "ted"]
+    if "invoices" in parts:
+        fetch_invoices().to_csv(AGG / "invoices.csv.gz", index=False, compression="gzip")
+    if "pohde" in parts:
+        try:
+            fetch_pohde().to_csv(AGG / "invoices_pohde.csv.gz", index=False, compression="gzip")
+        except Exception as e:  # noqa: BLE001
+            import traceback
+            report.append(f"## Tutkihankintoja FAILED\n\n```\n{traceback.format_exc()}\n```\n")
+    if "ted" in parts:
+        try:
+            fetch_ted().to_csv(AGG / "ted_awards.csv", index=False)
+            report.append(f"## TED\n\n{TED_STATS}\n")
+        except Exception as e:  # noqa: BLE001
+            report.append(f"## TED FAILED\n\n{e}\n")
+    frames = [pd.read_csv(f, dtype={"month": str}) for f in AGG.glob("invoices*.csv.gz")]
+    if frames:
+        inv = pd.concat(frames)
+        summary = inv.groupby(["buyer", inv["month"].str[:4]])["eur"].agg(["sum", "count"])
+        report.append("## Aggregated totals\n\n" + summary.to_markdown() + "\n")
+    (AGG / f"schema_report_{'_'.join(parts)}.md").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(report))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
