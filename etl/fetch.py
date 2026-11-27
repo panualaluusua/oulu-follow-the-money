@@ -28,7 +28,7 @@ from etl.sources import (CKAN, INVOICE_DATASETS, TED_BUYERS, TED_SEARCH,
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 AGG = ROOT / "data" / "agg"
-UA = {"User-Agent": "oulu-follow-the-money (open-data research)"}
+UA: dict[str, str] = {}  # default client UA; the portal WAF rejects some custom UA strings
 ANON = "Yksityinen elinkeinonharjoittaja"
 
 report: list[str] = ["# Source schema report\n"]
