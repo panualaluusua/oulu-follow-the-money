@@ -62,7 +62,7 @@ def load_invoices() -> pd.DataFrame:
     df.loc[df["account"] == "", "account"] = "(ei tiliä)"
     keys = [supplier_key(b, s, y or None) for b, s, y in zip(df["buyer"], df["supplier"], df["ytunnus"])]
     df["sid"] = [k[0] for k in keys]
-    df["sname"] = [k[1] for k in keys]
+    df["sname"] = [re.sub(r"\s*/\s*[^/]*RAHOI.*$", "", k[1]).strip() or k[1] for k in keys]  # drop factoring-company suffixes
     df["syt"] = [k[2] for k in keys]
     df["skind"] = [k[3] for k in keys]
     return df
@@ -114,8 +114,10 @@ def build(db_path: Path = DB) -> dict:
     run("UNWIND $rows AS r CREATE (:Account {name: r.name, emb: r.emb})",
         {"rows": [{"name": a, "emb": embed(a)} for a in accounts]})
 
-    sup = inv.groupby(["sid"]).agg(name=("sname", "first"), yt=("syt", "first"), kind=("skind", "first"),
-                                   eur=("eur", "sum")).reset_index()
+    sup = inv.groupby(["sid"]).agg(yt=("syt", "first"), kind=("skind", "first"), eur=("eur", "sum")).reset_index()
+    # Display name: the spelling used on most invoice rows for this supplier.
+    names = inv.groupby(["sid", "sname"])["rows"].sum().reset_index().sort_values("rows", ascending=False)
+    sup["name"] = sup["sid"].map(names.drop_duplicates("sid").set_index("sid")["sname"])
     sup_rows = [{"id": r.sid, "name": r.name, "yt": r.yt if isinstance(r.yt, str) else None,
                  "kind": r.kind, "eur": round(float(r.eur), 2)} for r in sup.itertuples()]
     for b in batched(sup_rows):

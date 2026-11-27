@@ -1,0 +1,775 @@
+{
+ "generated": "2026-11-27",
+ "graph": {
+  "Account": 225,
+  "Buyer": 4,
+  "Notice": 744,
+  "Supplier": 11377,
+  "Unit": 1677,
+  "AWARDED_BY": 813,
+  "OF": 1677,
+  "PAID": 163308,
+  "SIMILAR": 351,
+  "WON": 1314
+ },
+ "total_eur": 6571734226,
+ "stories": [
+  {
+   "id": "01_ohiostot_followup",
+   "title_fi": "Ohiostojen jälki: Oulun kunnossapidon ja konetyön rahat 2022–2025",
+   "title_en": "After the \"off-framework purchases\" story: Oulu's maintenance and machine-work spend 2022–2025",
+   "lead_fi": "Yle ja Kaleva kertoivat 2025, että Oulu osti konetöitä puitesopimusten ohi 2022–24. Tämä kysely jakaa samojen tilien rahat vuosittain kolmeen ryhmään: toimittajat, joilla on Oulun EU-tason hankintapäätös (TED), toimittajat joilla sitä ei aineistosta löydy, ja kootut yksityiset elinkeinonharjoittajat.",
+   "lead_en": "Yle and Kaleva reported in 2025 that Oulu bought machine work outside its framework agreements in 2022–24. This splits the same accounts' money each year into suppliers with an Oulu EU-level award (TED), suppliers with none found, and aggregated sole traders.",
+   "caveat_fi": "\"Ei EU-ilmoitusta\" ei tarkoita, ettei hankintaa olisi kilpailutettu: kansalliset kilpailutukset (Hilma), kynnysarvon alittavat hankinnat ja yhteishankintayksiköiden puitteet eivät ole tässä aineistossa. Kyse on kuviosta, ei väitteestä.",
+   "caveat_en": "\"No EU award\" does not mean the purchase was not competed: national tenders (Hilma), purchases below EU thresholds and joint-procurement frameworks are not in this data. This is a pattern, not a claim.",
+   "chart": "stacked",
+   "cypher": "MATCH (b:Buyer {name: 'Oulun kaupunki'})<-[:OF]-(u:Unit)-[p:PAID]->(s:Supplier)\nWHERE p.account IN ['Rak/alueiden rak/k.pitopalv.', 'Koneiden ja laitteiden vuokrat', 'Kon/kal/laitt. Rak/k.pitopalv.']\nOPTIONAL MATCH (s)-[:WON]->(n:Notice)-[:AWARDED_BY]->(b)\nWITH p, s, count(n) AS awards\nRETURN p.year AS year,\n       CASE WHEN s.kind = 'aggregated' THEN 'Yksityiset elinkeinonharjoittajat (koottu)'\n            WHEN awards > 0 THEN 'Toimittajalla Oulun EU-hankintapäätös'\n            ELSE 'EU-hankintapäätöstä ei löydy' END AS group,\n       round(sum(p.eur)) AS eur, count(DISTINCT s) AS suppliers\nORDER BY year, group",
+   "rows": [
+    {
+     "year": 2022,
+     "group": "EU-hankintapäätöstä ei löydy",
+     "eur": 29452089.0,
+     "suppliers": 680
+    },
+    {
+     "year": 2022,
+     "group": "Toimittajalla Oulun EU-hankintapäätös",
+     "eur": 14034339.0,
+     "suppliers": 75
+    },
+    {
+     "year": 2022,
+     "group": "Yksityiset elinkeinonharjoittajat (koottu)",
+     "eur": 3569042.0,
+     "suppliers": 1
+    },
+    {
+     "year": 2023,
+     "group": "EU-hankintapäätöstä ei löydy",
+     "eur": 30452694.0,
+     "suppliers": 586
+    },
+    {
+     "year": 2023,
+     "group": "Toimittajalla Oulun EU-hankintapäätös",
+     "eur": 16752169.0,
+     "suppliers": 72
+    },
+    {
+     "year": 2023,
+     "group": "Yksityiset elinkeinonharjoittajat (koottu)",
+     "eur": 2513456.0,
+     "suppliers": 1
+    },
+    {
+     "year": 2024,
+     "group": "EU-hankintapäätöstä ei löydy",
+     "eur": 27399682.0,
+     "suppliers": 545
+    },
+    {
+     "year": 2024,
+     "group": "Toimittajalla Oulun EU-hankintapäätös",
+     "eur": 19815491.0,
+     "suppliers": 77
+    },
+    {
+     "year": 2024,
+     "group": "Yksityiset elinkeinonharjoittajat (koottu)",
+     "eur": 2757030.0,
+     "suppliers": 1
+    },
+    {
+     "year": 2025,
+     "group": "EU-hankintapäätöstä ei löydy",
+     "eur": 28380382.0,
+     "suppliers": 494
+    },
+    {
+     "year": 2025,
+     "group": "Toimittajalla Oulun EU-hankintapäätös",
+     "eur": 17038009.0,
+     "suppliers": 74
+    },
+    {
+     "year": 2025,
+     "group": "Yksityiset elinkeinonharjoittajat (koottu)",
+     "eur": 1750967.0,
+     "suppliers": 1
+    }
+   ],
+   "ms": 5968
+  },
+  {
+   "id": "02_where_did_maanrakennus_go",
+   "title_fi": "Minne \"Maanrakennus\" katosi? Graafi seuraa rahaa, kun nimi vaihtuu",
+   "title_en": "Where did the \"Maanrakennus\" unit go? The graph follows the money when names change",
+   "lead_fi": "Ohiostojutuissa keskeinen kustannuspaikka \"Maanrakennus\" puuttuu vuoden 2025 datasta. Nimihaku ei löydä seuraajaa, mutta graafi löytää: sen 2022–24 toimittajat laskuttavat 2025 näitä yksiköitä.",
+   "lead_en": "The cost centre at the centre of the story, \"Maanrakennus\", is gone from the 2025 data. Name search can't find a successor, but the graph can: these are the units its 2022–24 suppliers bill in 2025.",
+   "caveat_fi": "Toimittajat palvelevat useita yksiköitä, joten tämä näyttää todennäköiset jatkajat, ei virallista organisaatiomuutosta.",
+   "caveat_en": "Suppliers serve several units, so this shows likely successors, not an official reorganisation.",
+   "chart": "bar",
+   "cypher": "MATCH (old:Unit {id: 'Oulun kaupunki|Maanrakennus'})-[p:PAID]->(s:Supplier {kind: 'organisation'})\nWITH s, sum(p.eur) AS before\nWHERE before > 50000\nMATCH (s)<-[q:PAID {year: 2025}]-(nu:Unit {buyer: 'Oulun kaupunki'})\nRETURN nu.name AS unit_2025, count(DISTINCT s) AS shared_suppliers, round(sum(q.eur)) AS eur_2025\nORDER BY eur_2025 DESC\nLIMIT 12",
+   "rows": [
+    {
+     "unit_2025": "KADUT, TIET, SILLAT, TORIT YM.",
+     "shared_suppliers": 12,
+     "eur_2025": 14804749.0
+    },
+    {
+     "unit_2025": "Liikennealueiden kunnossapito",
+     "shared_suppliers": 5,
+     "eur_2025": 5182264.0
+    },
+    {
+     "unit_2025": "Viheralueiden kunnossapito",
+     "shared_suppliers": 2,
+     "eur_2025": 3679941.0
+    },
+    {
+     "unit_2025": "PÄÄLIIKENNEVÄYLÄT",
+     "shared_suppliers": 7,
+     "eur_2025": 3029721.0
+    },
+    {
+     "unit_2025": "Päällyste pintaukset",
+     "shared_suppliers": 2,
+     "eur_2025": 2924821.0
+    },
+    {
+     "unit_2025": "Hykuli/kiinteät rak. ja laitte",
+     "shared_suppliers": 7,
+     "eur_2025": 2917404.0
+    },
+    {
+     "unit_2025": "Erilliskohteet (KPL)",
+     "shared_suppliers": 10,
+     "eur_2025": 2007166.0
+    },
+    {
+     "unit_2025": "Vesijohtoverkoston investoinni",
+     "shared_suppliers": 7,
+     "eur_2025": 1456011.0
+    },
+    {
+     "unit_2025": "Jätevesiviemäriverkoston inves",
+     "shared_suppliers": 7,
+     "eur_2025": 1059000.0
+    },
+    {
+     "unit_2025": "Katuvalojen energiatehokkuus",
+     "shared_suppliers": 2,
+     "eur_2025": 1026980.0
+    },
+    {
+     "unit_2025": "MALPE -hankkeet",
+     "shared_suppliers": 1,
+     "eur_2025": 959492.0
+    },
+    {
+     "unit_2025": "Ympäristöinvestoinnit",
+     "shared_suppliers": 4,
+     "eur_2025": 785384.0
+    }
+   ],
+   "ms": 23
+  },
+  {
+   "id": "03_renamed_units",
+   "title_fi": "Nimet vaihtuvat, toiminta jatkuu: yksiköiden nimimuutokset vektorihaulla",
+   "title_en": "Names change, the work goes on: unit renames found with vector search",
+   "lead_fi": "Jokainen yksikkö upotettiin vektoriksi (merkkikolmikot). Saman ostajan yksiköt, joiden nimet ovat lähellä toisiaan ja joiden toimintavuodet eivät mene päällekkäin, yhdistettiin SIMILAR-suhteella. Näin vuosien välinen vertailu ei katkea nimenmuutokseen.",
+   "lead_en": "Every unit name is embedded (character trigrams). Units of the same buyer with close names and non-overlapping active years are linked with SIMILAR, so year-on-year comparison survives renames.",
+   "caveat_fi": "Ehdokkaita, ei varmoja vastineita: osa pareista on vain samannimisiä eri kohteita.",
+   "caveat_en": "Candidates, not confirmed matches: some pairs are just similarly named different sites.",
+   "chart": "table",
+   "cypher": "MATCH (a:Unit)-[r:SIMILAR]->(b:Unit)\nWHERE a.eur > 100000 AND b.eur > 100000 AND r.score >= 0.75\nRETURN a.buyer AS buyer, a.name AS before, a.lastYear AS until, b.name AS after, b.firstYear AS from, r.score AS score,\n       round(a.eur) AS eur_before, round(b.eur) AS eur_after\nORDER BY eur_before + eur_after DESC\nLIMIT 20",
+   "rows": [
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Palvelunohjaus Vaka keskitetyt",
+     "until": 2022,
+     "after": "Vaka keskitetyt erät",
+     "from": 2023,
+     "score": 0.82,
+     "eur_before": 8965218.0,
+     "eur_after": 118141578.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Keskitetyt resurssit Vaka",
+     "until": 2022,
+     "after": "Vaka keskitetyt erät",
+     "from": 2023,
+     "score": 0.85,
+     "eur_before": 2973463.0,
+     "eur_after": 118141578.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Työmarkkinatuen kuntaosuus",
+     "until": 2023,
+     "after": "Työttömyysturvan kuntaosuus",
+     "from": 2024,
+     "score": 0.773,
+     "eur_before": 47585486.0,
+     "eur_after": 60986257.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "KVPn erilliskohteet",
+     "until": 2024,
+     "after": "Erilliskohteet (KPL)",
+     "from": 2025,
+     "score": 0.9,
+     "eur_before": 57076877.0,
+     "eur_after": 13701468.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Liikennealueet",
+     "until": 2024,
+     "after": "Liikennealueiden kunnossapito",
+     "from": 2025,
+     "score": 0.762,
+     "eur_before": 24216323.0,
+     "eur_after": 8568368.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Investoinnit Digi",
+     "until": 2022,
+     "after": "Investoinnit Digi ja ICT",
+     "from": 2023,
+     "score": 0.92,
+     "eur_before": 5532220.0,
+     "eur_after": 11275013.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Ympäristöalueiden rakennuttami",
+     "until": 2024,
+     "after": "Ympäristörakentaminen",
+     "from": 2025,
+     "score": 0.798,
+     "eur_before": 7838427.0,
+     "eur_after": 2155418.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Ulkra-han, Invest./kadut ja li",
+     "until": 2024,
+     "after": "Ulkra-hank, invest.(KPL)",
+     "from": 2025,
+     "score": 0.809,
+     "eur_before": 8542674.0,
+     "eur_after": 1192071.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Ulkra-han, Invest./kadut ja li",
+     "until": 2024,
+     "after": "Ulkra-hank, Investoinnit mami",
+     "from": 2025,
+     "score": 0.762,
+     "eur_before": 8542674.0,
+     "eur_after": 161349.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Pääsynhallinta",
+     "until": 2022,
+     "after": "O365-hallinta",
+     "from": 2023,
+     "score": 0.77,
+     "eur_before": 653351.0,
+     "eur_after": 6551662.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Investoinnit Digi",
+     "until": 2022,
+     "after": "Strategiset investoinnit",
+     "from": 2023,
+     "score": 0.831,
+     "eur_before": 5532220.0,
+     "eur_after": 557900.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Siku/kiinteät rak. ja laitteet",
+     "until": 2022,
+     "after": "Hykuli/kiinteät rak. ja laitte",
+     "from": 2023,
+     "score": 0.86,
+     "eur_before": 389923.0,
+     "eur_after": 4874066.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Pääsynhallinta",
+     "until": 2022,
+     "after": "Pääsynhallinta ja käytön tuki",
+     "from": 2023,
+     "score": 0.867,
+     "eur_before": 653351.0,
+     "eur_after": 4310701.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "EU-hankkeet, inv. kvp",
+     "until": 2023,
+     "after": "OIA hankkeet",
+     "from": 2024,
+     "score": 0.802,
+     "eur_before": 3768848.0,
+     "eur_after": 790583.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "O365-palvelut",
+     "until": 2022,
+     "after": "Puhepalvelut",
+     "from": 2023,
+     "score": 0.792,
+     "eur_before": 3581953.0,
+     "eur_after": 655363.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Pelastuksen investoinnit",
+     "until": 2022,
+     "after": "Strategiset investoinnit",
+     "from": 2023,
+     "score": 0.761,
+     "eur_before": 2843782.0,
+     "eur_after": 557900.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Loppukäytäjäpalvelut, yhteiset",
+     "until": 2022,
+     "after": "Loppukäyttäjäpalvelut",
+     "from": 2023,
+     "score": 0.892,
+     "eur_before": 1631626.0,
+     "eur_after": 126234.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Ajoneuvojen vuokraus",
+     "until": 2022,
+     "after": "Ajoneuvovuokraus",
+     "from": 2023,
+     "score": 0.88,
+     "eur_before": 574260.0,
+     "eur_after": 755087.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "Varastohissi",
+     "until": 2023,
+     "after": "Varasto",
+     "from": 2024,
+     "score": 0.854,
+     "eur_before": 1104113.0,
+     "eur_after": 126333.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "before": "KVP/ASIANTUNTIJAPALVELUT",
+     "until": 2023,
+     "after": "Asiantuntijapalv./Kadut ja lii",
+     "from": 2024,
+     "score": 0.804,
+     "eur_before": 397549.0,
+     "eur_after": 814917.0
+    }
+   ],
+   "ms": 3
+  },
+  {
+   "id": "04_shared_suppliers",
+   "title_fi": "Samat toimittajat, monta ostajaa: vertailukohta Oululle, Limingalle, Iille ja Pohteelle",
+   "title_en": "Same suppliers, many buyers: a benchmark across Oulu, Liminka, Ii and the wellbeing services county",
+   "lead_fi": "Toimittajat, joille vähintään kolme neljästä ostajasta maksaa. Jos yksi ostaja on kilpailuttanut toimittajan EU-tasolla, muut näkevät mistä hinnat ja ehdot voi kysyä.",
+   "lead_en": "Suppliers paid by at least three of the four buyers. Where one buyer has an EU-level award with the supplier, the others know whom to ask about prices and terms.",
+   "caveat_fi": "Summat sisältävät kaikki tilit (myös esim. rahoitus- ja palkkahallintopalvelut).",
+   "caveat_en": "Totals include all accounts (also e.g. financing and payroll-administration services).",
+   "chart": "table",
+   "cypher": "MATCH (b:Buyer)<-[:OF]-(u:Unit)-[p:PAID]->(s:Supplier {kind: 'organisation'})\nWITH s, collect(DISTINCT b.name) AS buyers, sum(p.eur) AS eur\nWHERE size(buyers) >= 3\nOPTIONAL MATCH (s)-[:WON]->(:Notice)-[:AWARDED_BY]->(ab:Buyer)\nRETURN s.name AS supplier, size(buyers) AS buyers_paying, collect(DISTINCT ab.name) AS eu_awards_from, round(eur) AS eur\nORDER BY eur DESC\nLIMIT 25",
+   "rows": [
+    {
+     "supplier": "MONETRA OULU OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [],
+     "eur": 102362382.0
+    },
+    {
+     "supplier": "Kuntarahoitus Oyj",
+     "buyers_paying": 4,
+     "eu_awards_from": [],
+     "eur": 96544394.0
+    },
+    {
+     "supplier": "Mehiläinen Terveyspalvelut Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Oulun kaupunki"
+     ],
+     "eur": 96165921.0
+    },
+    {
+     "supplier": "Rinnekodit Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Oulun kaupunki"
+     ],
+     "eur": 92655325.0
+    },
+    {
+     "supplier": "Hoivatie Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 85430554.0
+    },
+    {
+     "supplier": "COMPASS GROUP FS FINLAND OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue",
+      "Oulun kaupunki"
+     ],
+     "eur": 75827813.0
+    },
+    {
+     "supplier": "Esperi Care Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 70670610.0
+    },
+    {
+     "supplier": "Attendo Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 60435171.0
+    },
+    {
+     "supplier": "Tamro Oyj",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 55031375.0
+    },
+    {
+     "supplier": "ISS PALVELUT OY",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue",
+      "Iin kunta",
+      "Oulun kaupunki"
+     ],
+     "eur": 41905217.0
+    },
+    {
+     "supplier": "Medtronic Finland Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue"
+     ],
+     "eur": 39380774.0
+    },
+    {
+     "supplier": "Attendo Mi-Hoiva Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 34446543.0
+    },
+    {
+     "supplier": "Skanska Talonrakennus Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 33429016.0
+    },
+    {
+     "supplier": "Esko Systems Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 32380290.0
+    },
+    {
+     "supplier": "DESTIA OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue",
+      "Oulun kaupunki"
+     ],
+     "eur": 31831589.0
+    },
+    {
+     "supplier": "OneMed Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue"
+     ],
+     "eur": 28547094.0
+    },
+    {
+     "supplier": "OOMI OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [],
+     "eur": 28543419.0
+    },
+    {
+     "supplier": "ATEA FINLAND OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [],
+     "eur": 28067271.0
+    },
+    {
+     "supplier": "Oulun Keskuspesula Oy",
+     "buyers_paying": 4,
+     "eu_awards_from": [],
+     "eur": 25636374.0
+    },
+    {
+     "supplier": "VRJ POHJOIS-SUOMI OY",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Oulun kaupunki"
+     ],
+     "eur": 25365265.0
+    },
+    {
+     "supplier": "CAVERION SUOMI OY",
+     "buyers_paying": 4,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue",
+      "Oulun kaupunki"
+     ],
+     "eur": 25002992.0
+    },
+    {
+     "supplier": "Provesta Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [],
+     "eur": 24329366.0
+    },
+    {
+     "supplier": "Pihlajalinna Lääkärikeskukset Oy",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Pohjois-Pohjanmaan hyvinvointialue"
+     ],
+     "eur": 21507148.0
+    },
+    {
+     "supplier": "REVON TURISTILIIKENNE OY",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Limingan kunta",
+      "Oulun kaupunki"
+     ],
+     "eur": 21499565.0
+    },
+    {
+     "supplier": "OUBUS OY",
+     "buyers_paying": 3,
+     "eu_awards_from": [
+      "Oulun kaupunki"
+     ],
+     "eur": 21317047.0
+    }
+   ],
+   "ms": 583
+  },
+  {
+   "id": "05_concentrated_units",
+   "title_fi": "Yksi toimittaja, koko potti: yksiköt joissa yksi toimittaja saa yli 80 %",
+   "title_en": "One supplier, whole pot: units where one supplier gets over 80 %",
+   "lead_fi": "Yksiköt, joiden ostoista 2022–2025 (yli 0,5 M€) yksi organisaatio saa yli 80 %. Usein syy on luonteva (lisenssi, pitkä palvelusopimus), mutta nämä ovat paikkoja, joissa kilpailutuksen ajankohta kannattaa tietää.",
+   "lead_en": "Units where one organisation receives over 80 % of 2022–2025 purchases (over €0.5M). Often there is a natural reason (licence, long service contract), but these are the places where it pays to know when the next tender is due.",
+   "caveat_fi": "Lainanlyhennykset ja rahoituserät on suljettu pois. Moni näistä on kunnan omistama sidosyksikkö (esim. ICT- tai palkkahallintoyhtiö), jolta saa ostaa ilman kilpailutusta, tai toimittaja yhteishankintayksikön (Hansel, KL-Kuntahankinnat) puitesopimuksesta. Siksi EU-ilmoitusten määrää ei tässä näytetä.",
+   "caveat_en": "Loan repayments and financing items are excluded. Many of these suppliers are municipality-owned in-house companies, which may be used without tendering, or suppliers on joint-procurement frameworks (Hansel, KL-Kuntahankinnat). That is why EU notice counts are not shown here.",
+   "chart": "table",
+   "cypher": "MATCH (u:Unit)-[p:PAID]->(s:Supplier)\nWHERE NOT u.name =~ '(?i).*(laina|lyhennys|korko|rahoitus).*'\nWITH u, s, sum(p.eur) AS eur\nWITH u, sum(eur) AS total, max(eur) AS top_eur, collect({name: s.name, kind: s.kind, eur: eur}) AS xs\nWHERE total > 500000 AND 1.0 * top_eur / total > 0.8\nUNWIND xs AS x\nWITH u, total, x\nWHERE x.eur = top_eur AND x.kind = 'organisation'\nRETURN u.buyer AS buyer, u.name AS unit, x.name AS top_supplier, round(100.0 * x.eur / total) AS share_pct,\n       round(total) AS eur\nORDER BY eur DESC\nLIMIT 25",
+   "rows": [
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Investoinnit Digi ja ICT",
+     "top_supplier": "ATEA FINLAND OY",
+     "share_pct": 91.0,
+     "eur": 11275013.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Omaishoito/ikäihm. hyvinv.",
+     "top_supplier": "OIMA OY",
+     "share_pct": 94.0,
+     "eur": 9457925.0
+    },
+    {
+     "buyer": "Limingan kunta",
+     "unit": "Yks.hoidon palvelusetelimenot",
+     "top_supplier": "PILKE PÄIVÄKODIT OY",
+     "share_pct": 81.0,
+     "eur": 9077963.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Päätelaitteiden elinkaaripalve",
+     "top_supplier": "Istekki Oy",
+     "share_pct": 84.0,
+     "eur": 8540730.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Perhehoito/lastensuojelu",
+     "top_supplier": "OIMA OY",
+     "share_pct": 80.0,
+     "eur": 8497097.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "O365-hallinta",
+     "top_supplier": "CRAYON OY",
+     "share_pct": 83.0,
+     "eur": 6551662.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Päällyste pintaukset",
+     "top_supplier": "PEAB INDUSTRI OY",
+     "share_pct": 98.0,
+     "eur": 6463849.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Investoinnit Digi",
+     "top_supplier": "ATEA FINLAND OY",
+     "share_pct": 90.0,
+     "eur": 5532220.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "DigiOne",
+     "top_supplier": "Tiera Oy",
+     "share_pct": 93.0,
+     "eur": 4483340.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Pääsynhallinta ja käytön tuki",
+     "top_supplier": "Istekki Oy",
+     "share_pct": 90.0,
+     "eur": 4310700.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "EU-hankkeet, inv. kvp",
+     "top_supplier": "VRJ POHJOIS-SUOMI OY",
+     "share_pct": 85.0,
+     "eur": 3768848.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "O365-palvelut",
+     "top_supplier": "CRAYON OY",
+     "share_pct": 81.0,
+     "eur": 3581953.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "AV-palvelut",
+     "top_supplier": "ATEA FINLAND OY",
+     "share_pct": 98.0,
+     "eur": 3417916.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "YP TOIMISTOPALVELUT",
+     "top_supplier": "MONETRA OULU OY",
+     "share_pct": 98.0,
+     "eur": 2844878.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Hallintopalvelut",
+     "top_supplier": "MONETRA OULU OY",
+     "share_pct": 99.0,
+     "eur": 2341144.0
+    },
+    {
+     "buyer": "Limingan kunta",
+     "unit": "Joukkoliikennepalvelut",
+     "top_supplier": "Oulun kaupunki",
+     "share_pct": 100.0,
+     "eur": 2012022.0
+    },
+    {
+     "buyer": "Iin kunta",
+     "unit": "Valtarin koulu muutostyö",
+     "top_supplier": "Skanska Talonrakennus Oy",
+     "share_pct": 96.0,
+     "eur": 1913886.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Talouspalvelu",
+     "top_supplier": "MONETRA OULU OY",
+     "share_pct": 99.0,
+     "eur": 1756546.0
+    },
+    {
+     "buyer": "Iin kunta",
+     "unit": "Sääskenharjun kaatopaikka",
+     "top_supplier": "Maarakennus Kamara Oy",
+     "share_pct": 96.0,
+     "eur": 1744921.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Loppukäytäjäpalvelut, yhteiset",
+     "top_supplier": "Istekki Oy",
+     "share_pct": 95.0,
+     "eur": 1631626.0
+    },
+    {
+     "buyer": "Iin kunta",
+     "unit": "Illinsaaren latusillat",
+     "top_supplier": "VRJ ETELÄ-SUOMI OY",
+     "share_pct": 95.0,
+     "eur": 1456464.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Jätevedenpuhdistuksen yhteiset",
+     "top_supplier": "LAKEUDEN KESKUSPUHDISTAMO OY",
+     "share_pct": 98.0,
+     "eur": 1417634.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Gastroenterologia",
+     "top_supplier": "Coronaria GE Oy",
+     "share_pct": 96.0,
+     "eur": 1314439.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Opetuksen koneet po",
+     "top_supplier": "CRAYON OY",
+     "share_pct": 85.0,
+     "eur": 1290568.0
+    },
+    {
+     "buyer": "Oulun kaupunki",
+     "unit": "Pilvipalvelut",
+     "top_supplier": "CRAYON OY",
+     "share_pct": 88.0,
+     "eur": 1078526.0
+    }
+   ],
+   "ms": 744
+  }
+ ]
+}

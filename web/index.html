@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oulu follow the money</title>
+<meta name="description" content="Minne Oulun seudun verorahat virtaavat? Ostolaskut, toimittajat ja EU-hankintapäätökset yhdessä graafissa, Relate-tietokanta suoraan selaimessa.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="#">Oulu follow the money</a>
+    <nav>
+      <a href="#stories" data-i18n="nav_stories">Tarinat</a>
+      <a href="#explore" data-i18n="nav_explore">Tutki</a>
+      <a href="#ask" data-i18n="nav_ask">Kysy</a>
+      <a href="#about" data-i18n="nav_about">Menetelmä</a>
+      <button id="lang" class="chip" aria-label="Language">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <h1 data-i18n="hero_title">Minne Oulun seudun verorahat virtaavat?</h1>
+  <p class="lede" data-i18n="hero_lede">Oulun, Limingan, Iin ja Pohjois-Pohjanmaan hyvinvointialueen ostolaskut 2022–2025 sekä EU-tason hankintapäätökset samassa graafissa. Jokainen luku on avoimesta datasta ja jokaisen takana on Cypher-kysely, jonka voit ajaa itse tässä selaimessa.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="load" id="load">
+    <div class="bar"><span id="loadbar"></span></div>
+    <span id="loadtxt" data-i18n="loading">Ladataan Relate-graafia selaimeen…</span>
+  </div>
+  <p class="note" data-i18n="framing">Puhumme kiinnostavista kuvioista, emme väärinkäytöksistä. Yksityiset elinkeinonharjoittajat näytetään vain koottuna.</p>
+</section>
+
+<section id="stories" class="wrap">
+  <h2 data-i18n="stories_h">Tarinat datasta</h2>
+  <div id="storylist"></div>
+</section>
+
+<section id="explore" class="wrap">
+  <h2 data-i18n="explore_h">Tutki graafia</h2>
+  <p data-i18n="explore_p">Hae yksikköä, toimittajaa tai hankintaa. Yksiköt ja hankintailmoitukset haetaan Relaten vektori-indeksillä, joten "konevuokra" löytää myös "Koneiden ja laitteiden vuokrat". Klikkaa solmua laajentaaksesi.</p>
+  <form id="searchform" class="search">
+    <input id="q" type="search" autocomplete="off" placeholder="esim. maanrakennus, Destia, joukkoliikenne">
+    <button class="btn" data-i18n="search">Hae</button>
+  </form>
+  <div id="hits" class="hits"></div>
+  <div class="explore">
+    <div id="sigma" class="sigma" aria-label="Graph view"></div>
+    <aside id="panel" class="panel"><p class="muted" data-i18n="panel_empty">Valitse solmu.</p></aside>
+  </div>
+  <details class="cypher-box">
+    <summary data-i18n="own_query">Kirjoita oma Cypher-kysely (vain luku)</summary>
+    <textarea id="cq" spellcheck="false">MATCH (b:Buyer)<-[:OF]-(u:Unit)-[p:PAID]->(s:Supplier)
+WHERE p.year = 2025
+RETURN b.name AS buyer, round(sum(p.eur)) AS eur, count(DISTINCT s) AS suppliers
+ORDER BY eur DESC</textarea>
+    <button id="runcq" class="btn" data-i18n="run">Aja</button>
+    <div id="cqout"></div>
+  </details>
+</section>
+
+<section id="ask" class="wrap">
+  <h2 data-i18n="ask_h">Kysy agentilta</h2>
+  <p data-i18n="ask_p">Agentti kirjoittaa Cypher-kyselyjä samaan selaimen Relate-graafiin ja näyttää jokaisen kyselyn. Se käyttää omaa Anthropic API -avaintasi: avain pysyy vain tämän välilehden muistissa ja lähtee ainoastaan osoitteeseen api.anthropic.com.</p>
+  <div class="keyrow">
+    <input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Anthropic API key">
+    <select id="model" aria-label="Model">
+      <option value="claude-opus-5-5">claude-opus-5-5</option>
+      <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
+      <option value="claude-haiku-5-5">claude-haiku-5-5</option>
+    </select>
+  </div>
+  <div class="examples" id="examples"></div>
+  <form id="askform" class="search">
+    <input id="question" type="text" autocomplete="off">
+    <button class="btn" data-i18n="ask_btn">Kysy</button>
+  </form>
+  <div id="chat" class="chat"></div>
+</section>
+
+<section id="about" class="wrap about">
+  <h2 data-i18n="about_h">Menetelmä, lähteet ja rajoitukset</h2>
+  <div id="aboutbody"></div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p><a href="https://github.com/panualaluusua/oulu-follow-the-money">GitHub</a> · <span data-i18n="foot">Data CC BY 4.0: Oulun kaupunki, Limingan kunta, Iin kunta, Valtiokonttori/Hansel (Tutkihankintoja). Hankintailmoitukset: TED, EU:n julkaisutoimisto. Graafitietokanta: Relate.</span></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
