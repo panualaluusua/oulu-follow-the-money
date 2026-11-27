@@ -2,3 +2,5 @@ data/raw/
 __pycache__/
 .venv/
 node_modules/
+data/graph/*.rl
+data/graph/*.building.rl

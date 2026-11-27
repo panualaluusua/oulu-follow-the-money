@@ -1,9 +1,0 @@
-name: Debug TED XML
-on: workflow_dispatch
-jobs:
-  d:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -s https://ted.europa.eu/en/notice/279078-2020/xml -o a.xml; wc -c a.xml; grep -o "CONTRACTOR" a.xml | wc -l; head -c 600 a.xml; echo; grep -o "<[A-Za-z:_]*OFFICIALNAME[^>]*>[^<]*" a.xml | head
-          python3 -c "import requests;r=requests.get('https://ted.europa.eu/en/notice/279078-2020/xml');print(r.status_code,len(r.text),r.headers.get('content-type'));print(r.text[:300])"
