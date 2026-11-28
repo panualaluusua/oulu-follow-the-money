@@ -1,7 +1,7 @@
 # Demo video script (1:45)
 
 Record the screen at 1280×800 in Chrome, with the live site
-https://panualaluusua.github.io/oulu-follow-the-money/ already loaded once (warm cache).
+https://panualaluusua.fi/oulu-follow-the-money/ already loaded once (warm cache).
 Narrate in English (judges), keep the UI in English via the FI/EN toggle, and add Finnish subtitles if you post it on LinkedIn.
 Have an Anthropic API key in the clipboard, and cut the key-pasting moment out of the video.
 

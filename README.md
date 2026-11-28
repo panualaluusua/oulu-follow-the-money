@@ -2,7 +2,7 @@
 
 **Where does the Oulu region's tax money go?** One [Relate](https://relatedb.ai) graph joins four public buyers' purchase invoices for 2022–2025 (€6.6 billion, 11,377 suppliers) with the EU-level award notices those buyers published. You can explore it in your browser, query it with Cypher, or ask an AI agent about it, all on the same graph.
 
-**Live demo:** https://panualaluusua.github.io/oulu-follow-the-money/ (static site, Relate WASM, no server, no login)
+**Live demo:** https://panualaluusua.fi/oulu-follow-the-money/ (also https://panualaluusua.github.io/oulu-follow-the-money/) (static site, Relate WASM, no server, no login)
 
 > We describe *interesting patterns*, never wrongdoing. Sole traders are never shown by name. Every number on the site comes with the Cypher query that produced it.
 
@@ -69,7 +69,7 @@ One `PAID` relationship = unit × supplier × year × account. A supplier's `id`
 
 ### 1. In the browser (no install)
 
-Open https://panualaluusua.github.io/oulu-follow-the-money/. The graph loads in about 5 s. Then click **Run in browser** on a story, search for `maanrakennus` or `joukkoliikenne`, and click nodes.
+Open https://panualaluusua.fi/oulu-follow-the-money/. The graph loads in about 5 s. Then click **Run in browser** on a story, search for `maanrakennus` or `joukkoliikenne`, and click nodes.
 
 **Agent (optional, needs your own key):**
 - Provider: **Anthropic**. Default model: **`claude-opus-5-5`**. You can also choose `claude-sonnet-5-5` or `claude-haiku-5-5` in the dropdown.
