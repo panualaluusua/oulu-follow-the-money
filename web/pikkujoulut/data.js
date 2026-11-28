@@ -16,12 +16,14 @@ CREATE (:Place {name: r.name, kind: r.kind, icon: r.icon})`, params: { rows: [
     { name: "Ravintola Poro & Pippuri", kind: "juhla", icon: "🍽️" }, { name: "Poro & Pippurin narikka", kind: "juhla", icon: "🧥" },
     { name: "Karaokebaari Laulava Lohi", kind: "jatkot", icon: "🎤" }, { name: "Lohen mikkiteline", kind: "jatkot", icon: "🎙️" },
     { name: "Lohen löytötavaralaatikko", kind: "jatkot", icon: "📦" }, { name: "Nakkikioski Yön Kuningas", kind: "jatkot", icon: "🌭" },
+    { name: "Fiktio Oy:n toimisto", kind: "jatkot", icon: "🏢" }, { name: "Toimiston sauna", kind: "jatkot", icon: "🧖" },
   ] } },
 
   { label: "Esineet", cypher: `UNWIND $rows AS r
 CREATE (:Item {name: r.name, owner: r.owner, icon: r.icon})`, params: { rows: [
     { name: "TJ:n punainen villahuivi", owner: "Tuula", icon: "🧣" },
     { name: "Maken musta toppatakki", owner: "Make", icon: "🧥" },
+    { name: "Maken työpuhelin", owner: "Make", icon: "📱" },
   ] } },
 
   { label: "Todisteet: kuitit, kuvat, havainnot", cypher: `UNWIND $rows AS r
@@ -37,8 +39,12 @@ CREATE (e)-[:SHOWS]->(p)`, params: { rows: [
     { id: "E4", kind: "kuitti", t: "2026-11-28T00:20", at: "Karaokebaari Laulava Lohi", shows: ["Make"], text: "14 x fisu-shot, maksettu Maken yrityskortilla." },
     { id: "E5", kind: "video", t: "2026-11-28T00:45", at: "Lohen mikkiteline", shows: ["Jere", "Riikka"], text: "Jere sitoo huivin mikkitelineeseen power-balladin kertosäkeessä. Riikka laulaa taustoja." },
     { id: "E6", kind: "kuva", t: "2026-11-28T01:30", at: "Karaokebaari Laulava Lohi", shows: ["Riikka", "Pekka"], text: "Riikka ja Pekka kilistävät fisu-shotteja, kello näkyy taustalla." },
-    { id: "E7", kind: "taksikuitti", t: "2026-11-28T02:14", at: "Karaokebaari Laulava Lohi", shows: ["Riikka"], text: "Taksi Laulavalta Lohelta kotiin, kuitti Riikan kuluraportissa." },
-    { id: "E8", kind: "kuitti", t: "2026-11-28T02:35", at: "Nakkikioski Yön Kuningas", shows: ["Onni", "Make"], text: "2 x Kuninkaan erikoinen. Onnilla on päällä musta toppatakki." },
+    { id: "E12", kind: "kulunvalvonta", t: "2026-11-28T01:38", at: "Fiktio Oy:n toimisto", shows: ["Riikka", "Pekka"], text: "Kulunvalvonta: Riikan ja Pekan kulkukortit, ulko-ovi 01.38. 'Jatkojen jatkot' toimiston saunassa." },
+    { id: "E13", kind: "palokunta", t: "2026-11-28T01:52", at: "Toimiston sauna", shows: ["Riikka", "Pekka"], text: "Palokunnan käyntiraportti: automaattinen paloilmoitus, syy grillimakkara kiukaalla. Paikalla kaksi pyyhkeisiin kääriytynyttä työntekijää, jotka kysyivät haluaako miehistö löylyt." },
+    { id: "E7", kind: "taksikuitti", t: "2026-11-28T02:14", at: "Fiktio Oy:n toimisto", shows: ["Riikka"], text: "Taksi toimistolta kotiin, kuitti Riikan kuluraportissa selitteellä 'asiakastapaaminen'." },
+    { id: "E14", kind: "taksikuitti", t: "2026-11-28T02:50", at: "Nakkikioski Yön Kuningas", shows: ["Make"], text: "Taksi nakkikioskilta kotiin. Kuljettajan merkintä: asiakkaalla ei takkia, ulkona −6 °C." },
+    { id: "E15", kind: "kulunvalvonta", t: "2026-11-28T04:47", at: "Fiktio Oy:n toimisto", shows: ["Jere"], text: "Jeren kulkukortti 04.47. Siivooja löysi hänet lauantaiaamuna nukkumasta neuvotteluhuone Innovaation sohvalta, huivin kuva profiilikuvana." },
+    { id: "E8", kind: "kuitti", t: "2026-11-28T02:35", at: "Nakkikioski Yön Kuningas", shows: ["Onni", "Make"], text: "2 x Kuninkaan erikoinen. Make lainaa takkinsa Onnille: 'pidä sä, mulla on lämmin'." },
     { id: "E9", kind: "viesti", t: "2026-11-29T11:02", at: "Lohen löytötavaralaatikko", shows: [], text: "Laulava Lohi Instagramissa: 'Mikkitelineestä löytyi punainen villahuivi. Omistaja saa hakea!'" },
     { id: "E10", kind: "taksikuitti", t: "2026-11-27T23:05", at: "Ravintola Poro & Pippuri", shows: ["Sanna"], text: "Taksi Poro & Pippurilta kotiin klo 23.05." },
     { id: "E11", kind: "kuva", t: "2026-11-27T22:30", at: "Ravintola Poro & Pippuri", shows: ["Tuula", "Sanna", "Onni"], text: "Jälkiruoka. Tuulalla ei ole enää huivia." },
@@ -59,8 +65,12 @@ CREATE (a)-[:HANDED {item: r.item, t: e.t, ev: r.ev}]->(b)`, params: { rows: [
 CREATE (i)-[:OWNED_BY]->(o)
 WITH i
 MATCH (e:Evidence) WHERE (i.owner = 'Tuula' AND e.id IN ['E1', 'E2', 'E3', 'E5', 'E9'])
-   OR (i.owner = 'Make' AND e.id IN ['E4', 'E8'])
+   OR (i.name = 'Maken musta toppatakki' AND e.id IN ['E8', 'E14'])
+   OR (i.name = 'Maken työpuhelin' AND e.id IN ['E4'])
 CREATE (e)-[:MENTIONS]->(i)`, params: null },
+
+  { label: "Puhelin oli takin taskussa", cypher: `MATCH (puh:Item {name: 'Maken työpuhelin'}), (takki:Item {name: 'Maken musta toppatakki'})
+CREATE (puh)-[:IN {note: 'sisätasku'}]->(takki)`, params: null },
 
   { label: "Viestit ja kuka sai idean keneltä", cypher: `UNWIND $rows AS r
 MATCH (p:Person {name: r.by})
@@ -70,6 +80,7 @@ CREATE (m:Message {id: r.id, channel: r.ch, t: datetime(r.t), text: r.text})-[:S
     { id: "M3", by: "Jere", ch: "WhatsApp", t: "2026-11-27T22:31", text: "kuka lähtee karaokeen??" },
     { id: "M4", by: "Lotta", ch: "WhatsApp", t: "2026-11-27T22:40", text: "JATKOT LOHESSA 🐟🎤" },
     { id: "M5", by: "Make", ch: "WhatsApp", t: "2026-11-27T22:41", text: "Mä tarjoan ekat fisut" },
+    { id: "Y1", by: "Make", ch: "Slack #koko-firma", t: "2026-11-28T03:12", text: "MÄ RAKASTAN TEITÄ KAIKKIA ❤️❤️ ens vuonna palkankorotus kaikille!!! t. Make" },
     { id: "S1", by: "Tuula", ch: "WhatsApp", t: "2026-11-29T09:14", text: "Onko kukaan nähnyt mun punaista huivia? 🧣" },
     { id: "S2", by: "Make", ch: "WhatsApp", t: "2026-11-29T09:20", text: "En ollut edes jatkoilla, lähdin heti ruoan jälkeen." },
     { id: "S3", by: "Riikka", ch: "WhatsApp", t: "2026-11-29T09:22", text: "Sama, mä olin kotona jo yhdeltätoista." },
@@ -77,6 +88,8 @@ CREATE (m:Message {id: r.id, channel: r.ch, t: datetime(r.t), text: r.text})-[:S
     { id: "S5", by: "Onni", ch: "WhatsApp", t: "2026-11-29T09:31", text: "Kenen takki tää on? Taskussa on 14 fisun kuitti." },
     { id: "S6", by: "Lotta", ch: "WhatsApp", t: "2026-11-29T09:40", text: "Kenen idea ne jatkot edes oli 😅 Jeren?" },
     { id: "S7", by: "Jere", ch: "WhatsApp", t: "2026-11-29T09:42", text: "Ei mun! Pekka oli varannut jo huoneen." },
+    { id: "S8", by: "Make", ch: "WhatsApp", t: "2026-11-29T09:48", text: "KUKA HITTO kirjoitti mun nimissä koko firmalle??? En ole lähettänyt mitään!" },
+    { id: "S9", by: "Tuula", ch: "WhatsApp", t: "2026-11-29T09:50", text: "Palkankorotuksista puhutaan maanantaina 🙂" },
   ] } },
 
   { label: "Viestiketjut", cypher: `UNWIND $rows AS r
@@ -87,6 +100,9 @@ CALL (a, b, r) { WITH a, b, r WHERE r.type = 'INSPIRED_BY' CREATE (a)-[:INSPIRED
     { a: "M4", b: "M3", type: "REPLY_TO" }, { a: "M5", b: "M4", type: "REPLY_TO" },
     { a: "S6", b: "M4", type: "REPLY_TO" }, { a: "S7", b: "S6", type: "REPLY_TO" },
   ] } },
+
+  { label: "Mistä laitteesta yöviesti lähti", cypher: `MATCH (m:Message {id: 'Y1'}), (puh:Item {name: 'Maken työpuhelin'})
+CREATE (m)-[:SENT_FROM {sovellus: 'Slack'}]->(puh)`, params: null },
 
   { label: "Väitteet kotiinlähdöstä", cypher: `UNWIND $rows AS r
 MATCH (p:Person {name: r.by}), (m:Message {id: r.msg})
@@ -105,9 +121,21 @@ export const SUNDAY = [
   ["Onni", "09.31", "Kenen takki tää on? Taskussa on 14 fisun kuitti."],
   ["Lotta", "09.40", "Kenen idea ne jatkot edes oli 😅 Jeren?"],
   ["Jere", "09.42", "Ei mun! Pekka oli varannut jo huoneen."],
+  ["Make", "09.48", "KUKA HITTO kirjoitti mun nimissä koko firmalle???"],
+  ["Tuula", "09.50", "Palkankorotuksista puhutaan maanantaina 🙂"],
 ];
 
 export const QUESTIONS = [
+  { id: "q4", label: "📱 Kuka lähetti viestin Maken nimissä?", cypher: `MATCH (viesti:Message {id: 'Y1'})-[:SENT_BY]->(nimissä:Person)
+MATCH p = (viesti)-[:SENT_FROM]->(laite:Item)-[:IN]->(takki:Item)
+MATCH (antaja:Person)-[h:HANDED {item: 'takki'}]->(kenellä:Person)
+WHERE h.t < viesti.t
+WITH viesti, nimissä, p, h, kenellä ORDER BY h.t DESC LIMIT 1
+OPTIONAL MATCH (alibi:Evidence)-[:SHOWS]->(nimissä)
+WHERE alibi.t > h.t AND alibi.t < viesti.t
+RETURN nimissä.name AS nimellä, kenellä.name AS oikeasti,
+       substring(toString(viesti.t), 11, 5) AS klo, p, h, kenellä, collect(alibi) AS alibi, viesti, nimissä`,
+    answer: (rows) => rows.length ? `Viesti lähti ${rows[0].nimellä}n puhelimesta, mutta puhelin oli takissa, joka oli ${rows[0].oikeasti}lla.` : "Ei selvinnyt." },
   { id: "q1", label: "🧣 Missä on TJ:n huivi?", cypher: `MATCH p = (tj:Person {name: 'Tuula'})-[hs:HANDED*1..8]->(nyt)
 WHERE all(h IN hs WHERE h.item = 'huivi')
   AND all(i IN range(0, size(hs) - 2) WHERE hs[i].t < hs[i + 1].t)

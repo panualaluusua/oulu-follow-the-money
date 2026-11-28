@@ -81,9 +81,6 @@ svg.dim .node.hl { opacity: 1; transition: opacity .4s var(--d, 0ms); }
 svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dasharray: 10 7; animation: flow 1s linear infinite; filter: url(#glow); }
 @keyframes flow { to { stroke-dashoffset: -34; } }
 .elbl.hl { opacity: 1; }
-svg.burn .node .pop { animation: burn .7s ease-in var(--d, 0ms) forwards; }
-svg.burn .edge { opacity: 0; transition: opacity .6s; }
-@keyframes burn { 0% { transform: scale(1); } 40% { transform: scale(1.3); filter: drop-shadow(0 0 12px #ff4d5e); } 100% { transform: scale(0) rotate(40deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .node .pop, svg.dim .edge.hl, .node.hl .halo, .lights { animation: none; } }
 
 /* glass cards on the stage */
@@ -102,7 +99,7 @@ svg.burn .edge { opacity: 0; transition: opacity .6s; }
 .task.done .cb { background: #3ddc84; border-color: #3ddc84; color: #0b1020; }
 .task.done { color: var(--ndim); }
 
-.trail { left: 14px; top: 200px; bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
+.trail { left: 14px; top: 246px; bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
 .trail .th { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .trail ol { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1; display: grid; gap: 8px; align-content: start; }
 .st { position: relative; padding: 7px 10px 7px 14px; border-radius: 10px; background: rgba(255,255,255,.05); animation: slidein .45s ease-out both; line-height: 1.4; }
@@ -230,10 +227,4 @@ svg.burn .edge { opacity: 0; transition: opacity .6s; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .chip { background: var(--eng-code); color: var(--eng-ink); border: 1px solid var(--eng-line); border-radius: 999px; padding: 3px 9px; font: 12px system-ui, sans-serif; cursor: pointer; }
 
-.wipeflash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #b3261ecc, #000000ee); transition: opacity .35s; }
-.wipeflash.on { opacity: 1; }
-.wipeflash div { text-align: center; color: #fff; padding: 16px; }
-.wipeflash b { display: block; font-size: clamp(28px, 6vw, 64px); letter-spacing: -0.01em; }
-.wipeflash span { display: block; margin-top: 10px; font-size: 17px; opacity: .85; }
 .foot { color: var(--muted); font-size: 14px; padding-top: 10px; padding-bottom: 30px; }

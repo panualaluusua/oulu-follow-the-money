@@ -141,7 +141,7 @@ Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
 
 - **Load** runs nine Cypher statements into `new RelateDb()` (`:memory:`); the graph view is drawn from
   `MATCH` queries against the database, not from a JavaScript array.
-- Three Sunday-morning tasks. **Muistele kovemmin!** ("remember harder") runs one small Cypher query per press that
+- Four Sunday-morning tasks (the scarf, who lied about going home, whose idea the after-party was, who sent a 3 a.m. all-company Slack message from someone else's phone). **Muistele kovemmin!** ("remember harder") runs one small Cypher query per press that
   walks a single relationship further (for example `(cur)-[:HANDED]->(seuraava)`), so you watch the database traverse
   the graph hop by hop. **Ratkaise kerralla** runs the equivalent multi-hop query instead: a time-ordered path,
   contradiction detection on timestamps (`e.t > c.left_at + duration('PT30M')`) or a root-cause walk up a
@@ -151,8 +151,6 @@ Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
   It opens the **Relate engine drawer**: every statement with parameters, parse/plan/execute timings and plan-cache status
   from Relate's result envelope, write stats, an optional `PROFILE` operator tree, the Relate version from
   `dbms.components()` and WASM memory.
-- **Wipe RAM** runs `MATCH (n) DETACH DELETE n`, checks the count, calls `db.free()` and shows the error you get
-  when querying the freed database.
 - 60-second video script: [docs/pikkujoulut-video.md](docs/pikkujoulut-video.md).
 
 ## Data sources and licences

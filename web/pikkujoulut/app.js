@@ -178,7 +178,7 @@ const STYLE = {
   Evidence: { c: "#f6ad55", r: 13 }, Message: { c: "#9ae66e", r: 11 }, Claim: { c: "#cbd5e0", r: 12 },
 };
 const NAMES = { Person: "henkilö", Place: "paikka", Item: "esine", Evidence: "todiste", Message: "viesti", Claim: "väite" };
-const ICON = { kuitti: "🧾", taksikuitti: "🚕", kuva: "📸", video: "🎥", havainto: "👀", narikkalappu: "🎫", viesti: "📢" };
+const ICON = { kulunvalvonta: "🪪", palokunta: "🚒", kuitti: "🧾", taksikuitti: "🚕", kuva: "📸", video: "🎥", havainto: "👀", narikkalappu: "🎫", viesti: "📢" };
 const SMALL = new Set(["Evidence", "Message", "Claim"]); // captioned only when highlighted
 const SVGNS = "http://www.w3.org/2000/svg";
 let hl = null, syncLogged = false, W = 900, H = 560;
@@ -283,7 +283,7 @@ function relayout() {
   forceAtlas2.assign(graph, { iterations: 150, settings: { gravity: 0.8, scalingRatio: 30, slowDown: 4, barnesHutOptimize: false, adjustSizes: false } });
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   graph.forEachNode((k, a) => { x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y); });
-  const wide = W > 900, padL = wide ? 400 : 40, padR = wide ? 60 : 40, padTop = wide ? 70 : 40, padBot = wide ? 80 : 40;
+  const wide = W > 900, padL = wide ? 400 : 40, padR = wide ? 130 : 40, padTop = wide ? 70 : 40, padBot = wide ? 80 : 40;
   const sx = (W - padL - padR) / Math.max(1, x1 - x0), sy = (H - padTop - padBot) / Math.max(1, y1 - y0);
   const target = {};
   graph.forEachNode((k, a) => (target[k] = { x: padL + (a.x - x0) * sx, y: padTop + (a.y - y0) * sy, r: STYLE[a.nodeType]?.r || 10, w: SMALL.has(a.nodeType) ? 0 : labelFor(a.nodeType, a.props).length * 7 }));
@@ -468,6 +468,26 @@ const SOLVERS = {
     m.set(nk(row.kuka), RED);
     return { m, r, steps, edge: GOLD };
   },
+  q4(rows) {
+    const row = rows[0], m = new Map(), r = new Set(), steps = [];
+    if (!row) return { m, r, steps: [{ cls: "final", html: "Ei hajuakaan." }] };
+    const { viesti, nimissä, p, h, kenellä } = row, [, rSent, laite, rIn, takki] = p;
+    m.set(nk(viesti), GOLD); m.set(nk(nimissä), GOLD);
+    steps.push({ keys: [nk(viesti), nk(nimissä)], cls: "intro", html: `Kuka hitto kirjoitti tämän klo ${klo(P(viesti).t)}? Lähettäjänä lukee <b>${esc(P(nimissä).name)}</b>: ${q(P(viesti).text)}` });
+    [[rSent, laite, "Viesti lähti laitteesta:"], [rIn, takki, "Ja se laite oli:"]].forEach(([rel, n, txt]) => {
+      r.add(rk(rel)); m.set(nk(n), GOLD);
+      steps.push({ keys: [rk(rel), nk(n)], cls: "hop", hop: `−[:${rel.type}]→`, html: `<b>${txt}</b> ${esc(P(n).name)}` });
+    });
+    r.add(rk(h)); m.set(nk(kenellä), RED);
+    steps.push({ keys: [rk(h), nk(kenellä)], cls: "bad", hop: `${klo(P(h).t)} −[:HANDED]→`, html: `<b>Mutta takki vaihtoi omistajaa:</b> ${esc(P(nimissä).name)} → <b>${esc(P(kenellä).name)}</b>` });
+    if (row.alibi.length) {
+      row.alibi.forEach((e) => m.set(nk(e), GREEN)); m.set(nk(nimissä), GREEN);
+      steps.push({ keys: [...row.alibi.map(nk), nk(nimissä)], cls: "ok", hop: "←[:SHOWS]−",
+        html: `<b>Ja ${esc(P(nimissä).name)} itse?</b> ${row.alibi.map((e) => `<span class="ev">${icoE(e)} ${klo(P(e).t)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>`).join("")}` });
+    }
+    steps.push({ keys: [], cls: "final", html: `💡 Viestin kirjoitti <b>${esc(row.oikeasti)}</b> ${esc(row.nimellä)}n puhelimella, joka oli lainatun takin taskussa.` });
+    return { m, r, steps, edge: GOLD };
+  },
 };
 
 let trailTimer = [];
@@ -613,6 +633,47 @@ const TASKS = [
         html: `<b>${groan(i)} ${say[rel.type] || ""}</b> <b>${esc(P(kuka).name)}</b> (${esc(P(aiempi).channel)}, ${esc(fmtVal(P(aiempi).t))}): ${q(P(aiempi).text)}` };
     },
   },
+  {
+    id: "q4", title: "Kuka lähetti viestin Maken nimissä?", icon: "📱",
+    start: { label: "Muistelu: mikä se yöviesti oli?", cypher: "MATCH (m:Message {id: 'Y1'})-[:SENT_BY]->(nimi:Person)\nRETURN m, nimi" },
+    begin(r) {
+      const { m, nimi } = r.rows[0];
+      this.s = { phase: 0, m: m.id, t: P(m).t, nimi };
+      return { colors: new Map([[nk(m), GOLD], [nk(nimi), GOLD]]), html: `Joku kirjoitti koko firmalle klo ${klo(P(m).t)}: ${q(P(m).text)} Lähettäjänä lukee ${esc(P(nimi).name)}, mutta hän vannoo ettei ollut hän…` };
+    },
+    nextQuery() {
+      const s = this.s;
+      if (s.phase === 0) return { label: "Muistelu: mistä laitteesta?", params: { m: s.m }, cypher: "MATCH (m:Message)-[r:SENT_FROM]->(laite)\nWHERE id(m) = $m\nRETURN r, laite" };
+      if (s.phase === 1) return { label: "Muistelu: missä laite oli?", params: { x: s.laite }, cypher: "MATCH (laite)-[r:IN]->(missä)\nWHERE id(laite) = $x\nRETURN r, missä" };
+      if (s.phase === 2) return { label: "Muistelu: kenellä takki oli klo 03.12?", params: { t: s.t },
+        cypher: "MATCH (a:Person)-[h:HANDED {item: 'takki'}]->(kenellä:Person)\nWHERE h.t < datetime($t)\nMATCH (e:Evidence {id: h.ev})\nRETURN a, h, kenellä, e ORDER BY h.t DESC LIMIT 1" };
+      if (s.phase === 3) return { label: `Muistelu: missä ${P(s.nimi).name} itse oli?`, params: { p: s.nimi.id, from: s.ht, t: s.t },
+        cypher: "MATCH (e:Evidence)-[:SHOWS]->(p:Person)\nWHERE id(p) = $p AND e.t > datetime($from) AND e.t < datetime($t)\nRETURN e ORDER BY e.t" };
+      return null;
+    },
+    step(r, i) {
+      const s = this.s;
+      if (s.phase === 0) {
+        const { r: rel, laite } = r.rows[0]; s.phase = 1; s.laite = laite.id;
+        return { colors: new Map([[nk(laite), GOLD]]), rels: [rk(rel)], cls: "hop", hop: "−[:SENT_FROM]→", html: `<b>${groan(i)}</b> Viesti lähti laitteesta: <b>${esc(P(laite).name)}</b>` };
+      }
+      if (s.phase === 1) {
+        const { r: rel, missä } = r.rows[0]; s.phase = 2;
+        return { colors: new Map([[nk(missä), GOLD]]), rels: [rk(rel)], cls: "hop", hop: "−[:IN]→", html: `<b>${groan(i)}</b> Puhelin oli: <b>${esc(P(missä).name)}</b> (${esc(P(rel).note || "")})` };
+      }
+      if (s.phase === 2) {
+        const { h, kenellä, e } = r.rows[0]; s.phase = 3; s.ht = P(h).t; s.who = P(kenellä).name;
+        return { colors: new Map([[nk(kenellä), RED], [nk(e), ORANGE]]), rels: [rk(h)], cls: "bad", hop: `${klo(P(h).t)} −[:HANDED]→`,
+          html: `<b>Ai niin!</b> Takki vaihtoi omistajaa ennen viestiä: → <b>${esc(P(kenellä).name)}</b><span class="ev">${icoE(e)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>` };
+      }
+      if (s.phase === 3) {
+        s.phase = 4;
+        const m = new Map([[nk(s.nimi), GREEN]]); r.rows.forEach(({ e }) => m.set(nk(e), GREEN));
+        return { colors: m, cls: "ok", hop: "←[:SHOWS]−", html: `<b>Ja ${esc(P(s.nimi).name)} itse?</b> ${r.rows.map(({ e }) => `<span class="ev">${icoE(e)} ${klo(P(e).t)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>`).join("") || "Ei havaintoja."}` };
+      }
+      return { done: true, cls: "final", html: `💡 Viestin kirjoitti <b>${esc(s.who)}</b> ${esc(P(s.nimi).name)}n puhelimella. Puhelin oli lainatun takin sisätaskussa.` };
+    },
+  },
 ];
 
 let task = null, presses = 0;
@@ -725,11 +786,11 @@ function inspect(k) {
 function openEngine() { $("#engine").classList.add("open"); $("#scrim").hidden = false; }
 function closeEngine() { $("#engine").classList.remove("open"); $("#scrim").hidden = true; }
 
-// ---------- load / wipe ----------
+// ---------- load ----------
 async function load() {
   if (busy) return;
   busy = true;
-  $("#load").disabled = true; $("#wipe").disabled = true;
+  $("#load").disabled = true;
   $("#tick").classList.remove("dead");
   $("#dot").classList.remove("off");
   if (!db) {
@@ -744,47 +805,8 @@ async function load() {
   }
   loaded = true; busy = false;
   $("#load").textContent = "✓ Pikkujoulut ladattu kantaan";
-  $("#wipe").disabled = false;
   renderTasks();
 
-}
-
-async function wipe() {
-  if (!db || busy) return;
-  busy = true;
-  $("#wipe").disabled = true;
-  loaded = false; task = null; doneTasks.clear(); renderTasks(); $("#hopcap").hidden = true;
-  const r = exec("🔥 Tuhoa todisteet", "MATCH (n) DETACH DELETE n");
-  const st = r.stats || {};
-  // Animate what the database already did: everything is gone.
-  clearPaint();
-  $("#stage-svg").classList.add("burn");
-  for (const g of Object.values(el)) g.style.setProperty("--d", `${Math.round(Math.random() * 600)}ms`);
-  await sleep(1300);
-  $("#stage-svg").classList.remove("burn");
-  exec("Tarkistus", "MATCH (n) RETURN count(n) AS solmuja_jäljellä");
-  const old = db;
-  old.free(); db = null; loaded = false;
-  let err = "ei virhettä?";
-  try { old.execute("MATCH (n) RETURN count(n)", null); } catch (e) { err = e.message || String(e); }
-  logEntry({ label: "db.free()", note: `Kanta vapautettu WebAssembly-muistista. Yritys kysyä vapautetulta kannalta: <code>${esc(err)}</code>` });
-  const net = performance.getEntriesByType("resource").length - netBase;
-  $("#wipestats").textContent = `${st.nodes_deleted || 0} solmua ja ${st.relationships_deleted || 0} suhdetta poistettu. Verkkopyyntöjä koko demon aikana: ${net}.`;
-  const fl = $("#wipeflash");
-  fl.classList.add("on");
-  graph.clear();
-  for (const k of Object.keys(el)) { el[k].remove(); delete el[k]; delete px[k]; }
-  for (const k of Object.keys(eel)) { eel[k].path.remove(); eel[k].label.remove(); delete eel[k]; }
-  $("#m-nodes").textContent = "0"; $("#m-rels").textContent = "0"; meters();
-  $("#empty").hidden = false; $("#trail").hidden = true; trailTimer.forEach(clearTimeout); $("#nodeinfo").hidden = true;
-  $("#dot").classList.add("off");
-  $("#ver").textContent = "kanta tuhottu · paina Lataa aloittaaksesi alusta";
-  $("#tick-ver").textContent = "kanta tuhottu";
-  $("#tick").classList.add("dead");
-  setTimeout(() => fl.classList.remove("on"), 3200);
-  $("#load").textContent = "🎄 Lataa pikkujoulut uudelleen";
-  $("#load").disabled = false;
-  busy = false;
 }
 
 // ---------- own queries ----------
@@ -821,7 +843,6 @@ function renderStatic() {
   };
   $("#runcq").onclick = () => runOwn();
   $("#load").onclick = load;
-  $("#wipe").onclick = wipe;
 }
 function runOwn(after) {
   if (!db) { logEntry({ label: "Oma kysely", note: "Kanta on tyhjä tai tuhottu. Paina ensin Lataa." }); return; }
