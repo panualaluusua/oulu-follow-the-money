@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="wipeflash" class="wipeflash" aria-hidden="true"><div><b>What happens in WASM, stays in RAM.</b><span id="wipestats"></span></div></div>
 
 <header class="top">
   <div class="wrap row">
@@ -24,7 +23,6 @@
       <p class="lede">Sunnuntaiaamu, pää hajoaa ja WhatsApp-ryhmä on täynnä ristiriitaisia tarinoita. Ladataan kaikki kuitit, kuvat ja viestit graafitietokantaan ja muistellaan, hyppy kerrallaan.</p>
       <div class="cta">
         <button id="load" class="btn big" disabled>Ladataan Relatea…</button>
-        <button id="wipe" class="btn danger" disabled>🔥 Tuhoa todisteet (Wipe RAM)</button>
       </div>
       <p class="note">Ei kirjautumista, ei API-avainta, ei palvelinta. Tietokanta on <a href="https://github.com/relatedb/relate">Relate</a>, käännetty WebAssemblyksi ja ajossa tässä välilehdessä.</p>
     </div>
@@ -69,7 +67,7 @@
 
   <details class="howto">
     <summary>Miten tämä toimii?</summary>
-    <p>Lataus ajaa yhdeksän Cypher-lausetta selaimen Relate-kantaan (<code>new RelateDb()</code>, tallennustila <code>:memory:</code>). Graafi piirretään kyselemällä kannasta solmut ja suhteet.</p>
+    <p>Lataus ajaa yksitoista Cypher-lausetta selaimen Relate-kantaan (<code>new RelateDb()</code>, tallennustila <code>:memory:</code>). Graafi piirretään kyselemällä kannasta solmut ja suhteet.</p>
     <p><b>Muistele kovemmin!</b> ajaa joka painalluksella yhden pienen kyselyn, joka seuraa yhtä suhdetta eteenpäin, esimerkiksi <code>(cur)-[:HANDED]-&gt;(seuraava)</code>. Juuri näin graafikanta toimii: se ei etsi taulukoista, vaan kävelee solmusta naapuriin. <b>Ratkaise kerralla</b> tekee saman yhdellä monihyppyisellä kyselyllä, tyypillisesti muutamassa millisekunnissa.</p>
     <p>Sama arkkitehtuuri sopii vakavampaan työhön: sisäinen auditointi, sopimusten ristiriitojen etsintä tai viranomaisdata silloin, kun yksikään tavu ei saa lähteä pilveen.</p>
   </details>
