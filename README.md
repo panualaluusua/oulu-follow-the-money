@@ -133,6 +133,24 @@ python -m etl.export_web                  # -> web/data/graph.json
 
 The fetch step also runs as a GitHub Actions workflow (`.github/workflows/fetch-data.yml`), which is how the committed `data/agg/` was produced. Older (pre-eForms) TED notices only list winners in the notice XML, which ted.europa.eu serves to browsers but not to CI. [`etl/ted_legacy.js`](etl/ted_legacy.js) was run in a normal browser tab on ted.europa.eu (sequential, one request at a time), and [`etl/ted_legacy.py`](etl/ted_legacy.py) turned its output into `data/agg/ted_awards_legacy.csv`.
 
+## Side demo: Pikkujoulu-Rashomon (fictional)
+
+[`web/pikkujoulut/`](web/pikkujoulut/) is a lighter, fully fictional demo on the same Relate WASM stack:
+a made-up company's office Christmas party, eight conflicting stories and a missing scarf.
+Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
+
+- **Load** runs nine Cypher statements into `new RelateDb()` (`:memory:`); the graph view is drawn from
+  `MATCH` queries against the database, not from a JavaScript array.
+- Three question buttons run a time-ordered multi-hop path (`[:HANDED*1..8]` with an `all()` ordering predicate),
+  contradiction detection on timestamps (`e.t > c.left_at + duration('PT30M')`) and a root-cause walk up a
+  `REPLY_TO|INSPIRED_BY` chain.
+- The **Relate engine panel** logs every statement the page sends: Cypher, parameters, row count, parse/plan/execute
+  timings and plan-cache status from Relate's result envelope, write stats, an optional `PROFILE` operator tree,
+  the Relate version from `dbms.components()`, WASM memory and a live count of network requests since load (stays 0).
+- **Wipe RAM** runs `MATCH (n) DETACH DELETE n`, checks the count, calls `db.free()` and shows the error you get
+  when querying the freed database.
+- 60-second video script: [docs/pikkujoulut-video.md](docs/pikkujoulut-video.md).
+
 ## Data sources and licences
 
 | Data | Source | Licence |
