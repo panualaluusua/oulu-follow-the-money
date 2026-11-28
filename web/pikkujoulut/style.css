@@ -99,7 +99,7 @@ svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dash
 .task.done .cb { background: #3ddc84; border-color: #3ddc84; color: #0b1020; }
 .task.done { color: var(--ndim); }
 
-.trail { left: 14px; top: 322px; bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
+.trail { left: 14px; top: var(--trail-top, 322px); bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
 .trail .th { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .trail ol { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1; display: grid; gap: 8px; align-content: start; }
 .st { position: relative; padding: 7px 10px 7px 14px; border-radius: 10px; background: rgba(255,255,255,.05); animation: slidein .45s ease-out both; line-height: 1.4; }
@@ -239,3 +239,10 @@ svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dash
 @media (max-width: 900px) { .trail { top: auto; } }
 .trail ol > li { min-width: 0; overflow-wrap: anywhere; }
 .chat { max-height: 340px; overflow-y: auto; }
+
+/* language toggle */
+.langs { margin-left: auto; display: inline-flex; gap: 2px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 2px; }
+.langs a { color: inherit; opacity: .65; text-decoration: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.langs a.on { opacity: 1; background: rgba(255,255,255,.14); }
+.hero .pk { font-size: 13px; opacity: .7; margin: -6px 0 14px; }
+.hero .pk:empty { display: none; }
