@@ -16,6 +16,9 @@ The page works in Finnish; add English subtitles for an international LinkedIn a
 | 42–52 s | Task **📱 Kuka lähetti viestin Maken nimissä?** Mash: Slack message → `[:SENT_FROM]` → Make's work phone → `[:IN]` → Make's coat → `[:HANDED]` → Onni turns red, while Make's own taxi receipt ("no coat, −6 °C") turns him green. | "And who told the whole company at 3 a.m. that everyone gets a raise? Not Make. His phone was in the coat he lent to Onni." |
 | 52–60 s | Task **🎤 Kenen idea jatkot oikeasti oli?** Click **⚡ Anna Relaten ratkaista kerralla**: the whole chain lights up at once, back to the CEO's own e-mail. Click the bottom strip to slide open the **Konepelti** drawer for a second. End frame: "Relate · WebAssembly · 0 network requests". | "Or skip the hangover: one multi-hop query, a few milliseconds, all in your browser. It was the CEO's idea." |
 
+Optional extra beat (+8 s): click **🤖 Miten agentti käyttäisi tätä muistia?** The agent runs `get_schema` and four
+`read_cypher` calls against the same graph, then writes a Monday memo for HR. Caption: "Same graph, now as an agent's memory."
+
 ## LinkedIn post ending (suggested)
 
 > A silly office-party demo, but technically it is exactly the architecture for internal audit,

@@ -88,6 +88,8 @@ CREATE (m:Message {id: r.id, channel: r.ch, t: datetime(r.t), text: r.text})-[:S
     { id: "S5", by: "Onni", ch: "WhatsApp", t: "2026-11-29T09:31", text: "Kenen takki tää on? Taskussa on 14 fisun kuitti." },
     { id: "S6", by: "Lotta", ch: "WhatsApp", t: "2026-11-29T09:40", text: "Kenen idea ne jatkot edes oli 😅 Jeren?" },
     { id: "S7", by: "Jere", ch: "WhatsApp", t: "2026-11-29T09:42", text: "Ei mun! Pekka oli varannut jo huoneen." },
+    { id: "S10", by: "Pekka", ch: "WhatsApp", t: "2026-11-29T09:44", text: "Miksi mun kulkukortti on jäädytetty? 🤔" },
+    { id: "S11", by: "Sanna", ch: "WhatsApp", t: "2026-11-29T09:46", text: "Kiinteistöhuolto soitti: palohälytys TOIMISTON SAUNASSA yöllä. Puhutaan maanantaina, Pekka." },
     { id: "S8", by: "Make", ch: "WhatsApp", t: "2026-11-29T09:48", text: "KUKA HITTO kirjoitti mun nimissä koko firmalle??? En ole lähettänyt mitään!" },
     { id: "S9", by: "Tuula", ch: "WhatsApp", t: "2026-11-29T09:50", text: "Palkankorotuksista puhutaan maanantaina 🙂" },
   ] } },
@@ -121,11 +123,21 @@ export const SUNDAY = [
   ["Onni", "09.31", "Kenen takki tää on? Taskussa on 14 fisun kuitti."],
   ["Lotta", "09.40", "Kenen idea ne jatkot edes oli 😅 Jeren?"],
   ["Jere", "09.42", "Ei mun! Pekka oli varannut jo huoneen."],
+  ["Pekka", "09.44", "Miksi mun kulkukortti on jäädytetty? 🤔"],
+  ["Sanna", "09.46", "Kiinteistöhuolto soitti: palohälytys TOIMISTON SAUNASSA yöllä. Puhutaan maanantaina, Pekka."],
   ["Make", "09.48", "KUKA HITTO kirjoitti mun nimissä koko firmalle???"],
   ["Tuula", "09.50", "Palkankorotuksista puhutaan maanantaina 🙂"],
 ];
 
 export const QUESTIONS = [
+  { id: "q5", label: "🚒 Miksi palokunta kävi toimistolla?", cypher: `MATCH (pk:Evidence {kind: 'palokunta'})-[:AT]->(sauna:Place), (pk)-[:SHOWS]->(p:Person)
+WITH pk, sauna, collect(p) AS paikalla
+MATCH (e:Evidence)-[:SHOWS]->(x:Person)
+WHERE x IN paikalla AND e.t >= pk.t - duration('PT30M') AND e.t <= pk.t + duration('PT30M')
+MATCH (e)-[:AT]->(pl:Place)
+WITH pk, sauna, paikalla, e, pl ORDER BY e.t
+RETURN pk, sauna, paikalla, collect(DISTINCT {e: e, pl: pl}) AS aikajana`,
+    answer: () => "" },
   { id: "q4", label: "📱 Kuka lähetti viestin Maken nimissä?", cypher: `MATCH (viesti:Message {id: 'Y1'})-[:SENT_BY]->(nimissä:Person)
 MATCH p = (viesti)-[:SENT_FROM]->(laite:Item)-[:IN]->(takki:Item)
 MATCH (antaja:Person)-[h:HANDED {item: 'takki'}]->(kenellä:Person)

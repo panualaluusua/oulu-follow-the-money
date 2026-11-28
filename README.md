@@ -141,7 +141,7 @@ Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
 
 - **Load** runs nine Cypher statements into `new RelateDb()` (`:memory:`); the graph view is drawn from
   `MATCH` queries against the database, not from a JavaScript array.
-- Four Sunday-morning tasks (the scarf, who lied about going home, whose idea the after-party was, who sent a 3 a.m. all-company Slack message from someone else's phone). **Muistele kovemmin!** ("remember harder") runs one small Cypher query per press that
+- Five Sunday-morning tasks (the scarf, who lied about going home, why the fire brigade came to the office sauna, whose idea the after-party was, who sent a 3 a.m. all-company Slack message from someone else's phone). **Muistele kovemmin!** ("remember harder") runs one small Cypher query per press that
   walks a single relationship further (for example `(cur)-[:HANDED]->(seuraava)`), so you watch the database traverse
   the graph hop by hop. **Ratkaise kerralla** runs the equivalent multi-hop query instead: a time-ordered path,
   contradiction detection on timestamps (`e.t > c.left_at + duration('PT30M')`) or a root-cause walk up a
@@ -151,6 +151,7 @@ Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
   It opens the **Relate engine drawer**: every statement with parameters, parse/plan/execute timings and plan-cache status
   from Relate's result envelope, write stats, an optional `PROFILE` operator tree, the Relate version from
   `dbms.components()` and WASM memory.
+- **🤖 Miten agentti käyttäisi tätä muistia?** plays a scripted agent that uses the graph as its memory: `get_schema`, then `read_cypher` calls (run for real against the in-browser Relate) and an HR memo built only from the query results. No LLM call or API key; a real agent would get the same tools from Relate's MCP server.
 - 60-second video script: [docs/pikkujoulut-video.md](docs/pikkujoulut-video.md).
 
 ## Data sources and licences

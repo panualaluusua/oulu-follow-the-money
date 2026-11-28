@@ -468,6 +468,21 @@ const SOLVERS = {
     m.set(nk(row.kuka), RED);
     return { m, r, steps, edge: GOLD };
   },
+  q5(rows) {
+    const row = rows[0], m = new Map(), r = new Set(), steps = [];
+    if (!row) return { m, r, steps: [{ cls: "final", html: "Ei hälytyksiä." }] };
+    m.set(nk(row.pk), RED); m.set(nk(row.sauna), RED);
+    steps.push({ keys: [nk(row.pk), nk(row.sauna)], cls: "intro", html: `Palokunta? Toimistolla?? ${icoE(row.pk)} ${q(P(row.pk).text)}` });
+    row.paikalla.forEach((x) => m.set(nk(x), GOLD));
+    for (const { e, pl } of row.aikajana) {
+      if (e.id === row.pk.id) continue;
+      m.set(nk(e), ORANGE); m.set(nk(pl), GOLD);
+      steps.push({ keys: [nk(e), nk(pl), ...row.paikalla.map(nk)], cls: "hop", hop: `${klo(P(e).t)} ←[:SHOWS]− · −[:AT]→`,
+        html: `<b>${esc(pl.properties.name)}</b><span class="ev">${icoE(e)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>` });
+    }
+    steps.push({ keys: [], cls: "final", html: `💡 Jatkojen jatkot: <b>${row.paikalla.map((x) => esc(P(x).name)).join(" ja ")}</b> karaokesta toimiston saunaan, makkara kiukaalle ja palokunta paikalle. Taksi kirjattiin asiakastapaamiseksi.` });
+    return { m, r, steps, edge: ORANGE };
+  },
   q4(rows) {
     const row = rows[0], m = new Map(), r = new Set(), steps = [];
     if (!row) return { m, r, steps: [{ cls: "final", html: "Ei hajuakaan." }] };
@@ -610,6 +625,44 @@ const TASKS = [
     },
   },
   {
+    id: "q5", title: "Miksi palokunta kävi toimistolla?", icon: "🚒",
+    start: { label: "Muistelu: mikä se hälytys oli?", cypher: "MATCH (pk:Evidence {kind: 'palokunta'})-[:AT]->(missä:Place)\nRETURN pk, missä" },
+    begin(r) {
+      const { pk, missä } = r.rows[0];
+      this.s = { phase: 0, pk: pk.id, t: P(pk).t, back: 0 };
+      return { colors: new Map([[nk(pk), RED], [nk(missä), RED]]), html: `Palokunta?? ${esc(P(missä).name)}, klo ${klo(P(pk).t)}: ${q(P(pk).text)}` };
+    },
+    nextQuery() {
+      const s = this.s;
+      if (s.phase === 0) return { label: "Muistelu: ketkä olivat paikalla?", params: { pk: s.pk }, cypher: "MATCH (pk:Evidence)-[:SHOWS]->(p:Person)\nWHERE id(pk) = $pk\nRETURN p" };
+      if (s.phase === 1) return { label: "Muistelu: mitä tapahtui ennen?", params: { ids: s.ids, t: s.cur },
+        cypher: "MATCH (e:Evidence)-[:SHOWS]->(p:Person), (e)-[:AT]->(pl:Place)\nWHERE id(p) IN $ids AND e.t < datetime($t)\nRETURN e, pl ORDER BY e.t DESC LIMIT 1" };
+      if (s.phase === 2) return { label: "Muistelu: entä hälytyksen jälkeen?", params: { ids: s.ids, t: s.t },
+        cypher: "MATCH (e:Evidence)-[:SHOWS]->(p:Person), (e)-[:AT]->(pl:Place)\nWHERE id(p) IN $ids AND e.t > datetime($t)\nRETURN e, pl ORDER BY e.t LIMIT 1" };
+      return null;
+    },
+    step(r, i) {
+      const s = this.s;
+      if (s.phase === 0) {
+        s.phase = 1; s.ids = r.rows.map((x) => x.p.id); s.names = r.rows.map((x) => P(x.p).name); s.cur = s.t;
+        const m = new Map(); r.rows.forEach((x) => m.set(nk(x.p), GOLD));
+        return { colors: m, cls: "hop", hop: "−[:SHOWS]→", html: `<b>${groan(i)}</b> Raportissa näkyvät: <b>${esc(s.names.join(" ja "))}</b>` };
+      }
+      if (s.phase === 1 && r.rows.length) {
+        const { e, pl } = r.rows[0]; s.cur = P(e).t;
+        if (P(pl).name.includes("Lohi")) s.phase = 2;
+        return { colors: new Map([[nk(e), ORANGE], [nk(pl), GOLD]]), cls: "hop", hop: `${klo(P(e).t)} ←[:SHOWS]− · −[:AT]→`,
+          html: `<b>${s.phase === 2 ? "Ai niin, sitä ennen:" : "Hetkinen, sitä ennen:"}</b> ${esc(P(pl).name)}<span class="ev">${icoE(e)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>` };
+      }
+      if (s.phase === 2 && r.rows.length) {
+        const { e, pl } = r.rows[0]; s.phase = 3;
+        return { colors: new Map([[nk(e), RED], [nk(pl), GOLD]]), cls: "bad", hop: `${klo(P(e).t)} ←[:SHOWS]−`,
+          html: `<b>Ja hälytyksen jälkeen:</b><span class="ev">${icoE(e)} ${esc(P(e).kind)}: ${q(P(e).text)}</span>` };
+      }
+      return { done: true, cls: "final", html: `💡 Jatkojen jatkot: ${esc(s.names.join(" ja "))} lähtivät karaokesta toimiston saunaan, makkara kiukaalle, palokunta paikalle. Taksi kirjattiin "asiakastapaamiseksi".` };
+    },
+  },
+  {
     id: "q3", title: "Kenen idea jatkot oikeasti oli?", icon: "🎤",
     start: { label: "Muistelu: kuka huusi jatkoille?", cypher: "MATCH (m:Message {id: 'M4'})-[:SENT_BY]->(kuka:Person)\nRETURN m, kuka" },
     begin(r) {
@@ -682,7 +735,9 @@ const doneTasks = new Set();
 function renderTasks() {
   $("#tasks").innerHTML = `<div class="tt">📋 Sunnuntain tehtävät</div>` + TASKS.map((t) =>
     `<button class="task${task && task.id === t.id ? " on" : ""}${doneTasks.has(t.id) ? " done" : ""}" data-id="${t.id}" ${loaded ? "" : "disabled"}>` +
-    `<span class="cb">${doneTasks.has(t.id) ? "✓" : ""}</span>${t.icon} ${esc(t.title)}</button>`).join("");
+    `<span class="cb">${doneTasks.has(t.id) ? "✓" : ""}</span>${t.icon} ${esc(t.title)}</button>`).join("") +
+    `<button class="agentbtn" id="agentbtn" ${loaded ? "" : "disabled"}>🤖 Miten agentti käyttäisi tätä muistia?</button>`;
+  $("#agentbtn").onclick = (e) => { e.stopPropagation(); runAgent(); };
   for (const b of document.querySelectorAll("#tasks .task")) b.onclick = (e) => { e.stopPropagation(); openTask(b.dataset.id); };
 }
 
@@ -697,6 +752,7 @@ function addStep(s) {
 
 function openTask(id) {
   if (!db || !loaded || busy) return;
+  agentRun++;
   trailTimer.forEach(clearTimeout); trailTimer = [];
   task = TASKS.find((t) => t.id === id); presses = 0;
   clearPaint(); lit.clear();
@@ -764,6 +820,69 @@ function solveAll(t) {
   showTrail(`${t.icon} ${t.title} · kerralla`, sol.steps, r);
   doneTasks.add(t.id);
   renderTasks();
+}
+
+// ---------- agent: the same graph as memory for an AI agent ----------
+// A scripted demo agent. Its tool calls are real queries against this tab's Relate;
+// the wording around them is pre-written (no LLM call, no API key).
+// A real agent would get the same two tools from Relate's MCP server.
+const AGENT = [
+  { think: "Tehtävä: kirjoita HR:lle maanantain tilannekatsaus pikkujouluista. En muista mitään, joten katson ensin, mitä muistissa on." },
+  { tool: "get_schema", label: "Agentti: get_schema()", cypher: "CALL db.labels() YIELD label\nRETURN collect(label) AS solmut",
+    after: "CALL db.relationshipTypes() YIELD relationshipType\nRETURN collect(relationshipType) AS suhteet",
+    sum: (r, r2) => `Solmut: ${r.rows[0].solmut.join(", ")}. Suhteet: ${r2.rows[0].suhteet.join(", ")}.` },
+  { think: "Ristiriidat ensin: kenen väite kotiinlähdöstä ei täsmää todisteisiin?" },
+  { tool: "read_cypher", q: "q2", sum: (r) => `${r.rows.filter((x) => !x["pitää_paikkansa"]).map((x) => x.kuka).join(" ja ")} eivät puhu totta.`,
+    paint: (r) => { const m = new Map(); r.rows.forEach((x) => { const c = x["pitää_paikkansa"] ? GREEN : RED; m.set(nk(x.p), c); m.set(nk(x.c), c); x.ristiriidat.forEach((e) => m.set(nk(e), RED)); }); return m; } },
+  { think: "Palokunnan käynti on kiinteistöasia. Haetaan aikajana." },
+  { tool: "read_cypher", q: "q5", sum: (r) => `${r.rows[0].paikalla.map((x) => P(x).name).join(" ja ")}: ${r.rows[0].aikajana.map((x) => `${klo(P(x.e).t)} ${P(x.pl).name}`).join(" → ")}.`,
+    paint: (r) => { const m = new Map(); const x = r.rows[0]; m.set(nk(x.pk), RED); x.paikalla.forEach((p) => m.set(nk(p), GOLD)); x.aikajana.forEach(({ e, pl }) => { m.set(nk(e), ORANGE); m.set(nk(pl), GOLD); }); return m; } },
+  { think: "Koko firmalle lähti yöllä viesti palkankorotuksista. Kuka sen oikeasti lähetti?" },
+  { tool: "read_cypher", q: "q4", sum: (r) => `Lähettäjänä ${r.rows[0].nimellä}, mutta puhelin oli takissa, joka oli ${r.rows[0].oikeasti}lla.`,
+    paint: (r) => { const m = new Map(); const x = r.rows[0]; idsIn(x.p).n.forEach((k) => m.set(k, GOLD)); m.set(nk(x.kenellä), RED); m.set(nk(x.nimissä), GREEN); return m; } },
+  { think: "Lopuksi rahat: mitä on maksettu yrityksen piikkiin?" },
+  { tool: "read_cypher", label: "Agentti: read_cypher(kulut)", cypher: "MATCH (e:Evidence)-[:SHOWS]->(p:Person)\nWHERE e.text CONTAINS 'yrityskortilla' OR e.text CONTAINS 'kuluraportissa'\nRETURN p.name AS kuka, e.kind AS tosite, e.text AS selite, e",
+    sum: (r) => r.rows.map((x) => `${x.kuka}: ${x.selite}`).join(" · "),
+    paint: (r) => new Map(r.rows.map((x) => [nk(x.e), RED])) },
+  { memo: true },
+];
+
+let agentRun = 0;
+function runAgent() {
+  if (!db || !loaded || busy) return;
+  const id = ++agentRun;
+  $("#hopcap").hidden = true;
+  trailTimer.forEach(clearTimeout); trailTimer = [];
+  task = null; clearPaint(); lit.clear(); renderTasks();
+  $("#nodeinfo").hidden = true;
+  const box = $("#trail");
+  box.hidden = false;
+  box.innerHTML = `<div class="th"><span>🤖 Agentti käyttää graafia muistinaan</span><button class="x" aria-label="Sulje">×</button></div><ol></ol>` +
+    `<p class="proof">Käsikirjoitettu esimerkkiagentti: työkalukutsut ajetaan oikeasti tämän välilehden Relateen, sanamuodot on kirjoitettu valmiiksi. Oikea LLM-agentti saa samat työkalut (<code>get_schema</code>, <code>read_cypher</code>) Relaten MCP-palvelimelta. <button class="linkbtn" data-open>näytä kyselyt</button></p>`;
+  box.querySelector(".x").onclick = () => { agentRun++; trailTimer.forEach(clearTimeout); box.hidden = true; clearPaint(); };
+  box.querySelector("[data-open]").onclick = openEngine;
+  const found = {};
+  AGENT.forEach((a, i) => trailTimer.push(setTimeout(() => {
+    if (id !== agentRun || !db) return;
+    if (a.think) return addStep({ cls: "intro agent", html: `💭 ${esc(a.think)}` });
+    if (a.memo) {
+      return addStep({ cls: "final", html: `📝 <b>Muistio HR:lle, ma 30.11.</b><ul class="memo">` +
+        `<li>Kotiinlähtö: ${esc(found.q2 || "")}</li><li>Toimiston sauna: ${esc(found.q5 || "")} Kulkuoikeudet ja kuluraportti tarkistettava.</li>` +
+        `<li>Yöviesti #koko-firma: ${esc(found.q4 || "")} Viesti ei ole yhtiön kanta palkoista.</li><li>Kulut: ${esc(found.kulut || "")}</li></ul>` +
+        `Jokainen kohta perustuu yllä oleviin kyselyihin, ei muistikuviin.` });
+    }
+    const qq = a.q ? QUESTIONS.find((x) => x.id === a.q) : null;
+    const cypher = qq ? qq.cypher : a.cypher, label = a.label || `Agentti: read_cypher(${qq.label})`;
+    const r = exec(label, cypher);
+    if (r.error) return addStep({ cls: "bad", html: esc(r.error) });
+    let sum;
+    if (a.after) { const r2 = exec("Agentti: get_schema()", a.after); sum = a.sum(r, r2); } else sum = a.sum(r);
+    found[a.q || "kulut"] = sum;
+    if (a.paint) { clearPaint(); light(a.paint(r)); }
+    const first = cypher.split("\n")[0];
+    addStep({ cls: "hop tool", hop: `🔧 ${a.tool} · ${r.rows.length} riviä · ${fmtMs(r._ms)} ms`,
+      html: `<code class="call">${highlight(first.length > 60 ? first.slice(0, 59) + "…" : first)}</code><span class="ev">→ ${esc(sum)}</span>` });
+  }, i * 1300)));
 }
 
 function inspect(k) {
