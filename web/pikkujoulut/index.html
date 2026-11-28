@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pikkujoulu-Rashomon</title>
+<meta name="description" content="Kahdeksan todistajaa, kolme versiota ja yksi kadonnut huivi. Relate-graafitietokanta selvittää fiktiivisen firman pikkujoulut suoraan selaimessa: data ei poistu koneeltasi.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wipeflash" class="wipeflash" aria-hidden="true"><div><b>What happens in WASM, stays in RAM.</b><span id="wipestats"></span></div></div>
+
+<header class="top">
+  <div class="wrap row">
+    <span class="brand">🎄 Pikkujoulu-Rashomon</span>
+    <span class="sub">Fiktio Oy · pe 27.11. · kaikki henkilöt ja tapahtumat ovat keksittyjä</span>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="story">
+    <div class="hero">
+      <div>
+        <h1>Mitä hittoa pikkujouluissa tapahtui?</h1>
+        <p class="lede">Sunnuntaiaamu, Fiktio Oy:n WhatsApp-ryhmä. Kahdeksan ihmistä, kolme versiota illasta ja yksi kadonnut huivi. Ladataan kaikki kuitit, kuvat ja viestit graafitietokantaan ja kysytään siltä.</p>
+        <div class="cta">
+          <button id="load" class="btn big" disabled>Ladataan Relatea…</button>
+          <button id="wipe" class="btn danger" disabled>🔥 Tuhoa todisteet (Wipe RAM)</button>
+        </div>
+        <p class="note">Ei kirjautumista, ei API-avainta, ei palvelinta. Tietokanta on <a href="https://github.com/relatedb/relate">Relate</a>, käännetty WebAssemblyksi ja ajossa tässä välilehdessä. Konepellistä näet jokaisen kyselyn, jonka sivu lähettää kannalle.</p>
+      </div>
+      <div class="chat" id="sunday"></div>
+    </div>
+
+    <div class="qs" id="qs"></div>
+    <div id="answer" class="answer" hidden></div>
+
+    <div class="graphwrap">
+      <div id="sigma" class="sigma" aria-label="Graafinäkymä"></div>
+      <div class="legend" id="legend"></div>
+      <div id="empty" class="empty">Kanta on tyhjä. Paina <b>Lataa</b>.</div>
+    </div>
+    <aside id="nodeinfo" class="nodeinfo" hidden></aside>
+
+    <details class="howto">
+      <summary>Miten tämä toimii?</summary>
+      <p>Napin painallus ajaa yhdeksän Cypher-lausetta selaimen Relate-kantaan (<code>new RelateDb()</code>, tallennustila <code>:memory:</code>). Graafi piirretään kyselemällä kannasta solmut ja suhteet, ei JavaScript-taulukosta. Kysymysnapit ovat tavallisia Cypher-kyselyjä: monihyppyinen polkuhaku aikajärjestysehdolla, ristiriitojen haku aikaleimoista ja juurisyyn haku viestiketjusta.</p>
+      <p>Sama arkkitehtuuri sopii vakavampaan työhön: sisäinen auditointi, sopimusten ristiriitojen etsintä tai viranomaisdata silloin, kun yksikään tavu ei saa lähteä pilveen.</p>
+    </details>
+  </section>
+
+  <aside class="engine" id="engine">
+    <div class="eh">
+      <div class="title"><span class="dot" id="dot"></span> Relate-konepelti</div>
+      <div class="ver" id="ver">käynnistetään WASM…</div>
+    </div>
+    <div class="meters">
+      <div><b id="m-nodes">–</b><span>solmua</span></div>
+      <div><b id="m-rels">–</b><span>suhdetta</span></div>
+      <div><b id="m-q">0</b><span>kyselyä</span></div>
+      <div><b id="m-mem">–</b><span>WASM-muisti</span></div>
+      <div class="net"><b id="m-net">–</b><span>verkkopyyntöä latauksen jälkeen</span></div>
+    </div>
+    <div class="log" id="log"></div>
+    <details class="own" id="own">
+      <summary>Kirjoita oma Cypher-kysely</summary>
+      <div class="chips" id="chips"></div>
+      <textarea id="cq" spellcheck="false">MATCH (p:Person)<-[:SHOWS]-(e:Evidence)-[:AT]->(pl:Place)
+RETURN p.name AS kuka, count(e) AS havaintoja, collect(DISTINCT pl.name) AS missä
+ORDER BY havaintoja DESC</textarea>
+      <button id="runcq" class="btn small">Aja kannassa</button>
+    </details>
+  </aside>
+</main>
+
+<footer class="wrap foot">
+  <p>Fiktiivinen demo. Relate-graafitietokanta (Apache-2.0) WebAssemblynä, piirto sigma.js. Koodi: <a href="https://github.com/panualaluusua/oulu-follow-the-money/tree/main/web/pikkujoulut">GitHub</a>. Saman tekijän vakava versio: <a href="../">Oulu follow the money</a>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
