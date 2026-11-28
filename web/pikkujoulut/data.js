@@ -4,24 +4,24 @@
 
 export const STEPS = [
   { label: "Henkilöt", cypher: `UNWIND $rows AS r
-CREATE (:Person {name: r.name, role: r.role})`, params: { rows: [
-    { name: "Tuula", role: "toimitusjohtaja" }, { name: "Make", role: "myyntijohtaja" },
-    { name: "Riikka", role: "talouspäällikkö" }, { name: "Jere", role: "harjoittelija" },
-    { name: "Sanna", role: "HR" }, { name: "Pekka", role: "IT-tuki" },
-    { name: "Lotta", role: "markkinointi" }, { name: "Onni", role: "koodari" },
+CREATE (:Person {name: r.name, role: r.role, icon: r.icon})`, params: { rows: [
+    { name: "Tuula", role: "toimitusjohtaja", icon: "👩‍💼" }, { name: "Make", role: "myyntijohtaja", icon: "🕺" },
+    { name: "Riikka", role: "talouspäällikkö", icon: "📊" }, { name: "Jere", role: "harjoittelija", icon: "🧑‍🎓" },
+    { name: "Sanna", role: "HR", icon: "🙋‍♀️" }, { name: "Pekka", role: "IT-tuki", icon: "🛠️" },
+    { name: "Lotta", role: "markkinointi", icon: "📣" }, { name: "Onni", role: "koodari", icon: "👨‍💻" },
   ] } },
 
   { label: "Paikat", cypher: `UNWIND $rows AS r
-CREATE (:Place {name: r.name, kind: r.kind})`, params: { rows: [
-    { name: "Ravintola Poro & Pippuri", kind: "juhla" }, { name: "Poro & Pippurin narikka", kind: "juhla" },
-    { name: "Karaokebaari Laulava Lohi", kind: "jatkot" }, { name: "Lohen mikkiteline", kind: "jatkot" },
-    { name: "Lohen löytötavaralaatikko", kind: "jatkot" }, { name: "Nakkikioski Yön Kuningas", kind: "jatkot" },
+CREATE (:Place {name: r.name, kind: r.kind, icon: r.icon})`, params: { rows: [
+    { name: "Ravintola Poro & Pippuri", kind: "juhla", icon: "🍽️" }, { name: "Poro & Pippurin narikka", kind: "juhla", icon: "🧥" },
+    { name: "Karaokebaari Laulava Lohi", kind: "jatkot", icon: "🎤" }, { name: "Lohen mikkiteline", kind: "jatkot", icon: "🎙️" },
+    { name: "Lohen löytötavaralaatikko", kind: "jatkot", icon: "📦" }, { name: "Nakkikioski Yön Kuningas", kind: "jatkot", icon: "🌭" },
   ] } },
 
   { label: "Esineet", cypher: `UNWIND $rows AS r
-CREATE (:Item {name: r.name, owner: r.owner})`, params: { rows: [
-    { name: "TJ:n punainen villahuivi", owner: "Tuula" },
-    { name: "Maken musta toppatakki", owner: "Make" },
+CREATE (:Item {name: r.name, owner: r.owner, icon: r.icon})`, params: { rows: [
+    { name: "TJ:n punainen villahuivi", owner: "Tuula", icon: "🧣" },
+    { name: "Maken musta toppatakki", owner: "Make", icon: "🧥" },
   ] } },
 
   { label: "Todisteet: kuitit, kuvat, havainnot", cypher: `UNWIND $rows AS r
@@ -138,6 +138,7 @@ WHERE NOT (juuri)-[:REPLY_TO|INSPIRED_BY]->()
 MATCH (juuri)-[:SENT_BY]->(kuka:Person)
 RETURN kuka.name AS juurisyy, kuka.role AS rooli, juuri.channel AS kanava,
        substring(toString(juuri.t), 0, 10) AS pvm, juuri.text AS viesti,
-       length(p) AS hyppyjä, p, kuka`,
+       length(p) AS hyppyjä, p, kuka,
+       [m IN nodes(p) | [(m)-[:SENT_BY]->(x) | x][0]] AS lähettäjät`,
     answer: (rows) => rows.length ? `Lotta huusi "JATKOT LOHESSA", mutta viestiketju johtaa ${rows[0]["hyppyjä"]} hypyn päähän: <b>${rows[0].juurisyy}, ${rows[0].rooli}</b> (${rows[0].kanava}, ${rows[0].pvm.split("-").reverse().map(Number).join(".")}): "${rows[0].viesti}" TJ hukkasi huivinsa omilla jatkoillaan.` : "Juurta ei löytynyt." },
 ];

@@ -9,12 +9,12 @@ The page works in Finnish; add English subtitles for an international LinkedIn a
 
 | Time | On screen | Voice-over / caption |
 |---|---|---|
-| 0–5 s | Hero: "Mitä hittoa pikkujouluissa tapahtui?" and the Sunday WhatsApp messages. Engine panel on the right shows the green dot, "Relate 1.4.0 · WebAssembly · :memory:", 0 nodes. | "Sunday morning. Eight colleagues, three versions of Friday night, one missing scarf." |
-| 5–20 s | Click **🎄 Lataa Fiktio Oy:n pikkujoulut**. The graph grows step by step while the engine log prints each `CREATE` with rows, ms and "+N solmua luotu". Pan down to DevTools Network: nothing new appears. Zoom on the meter "0 verkkopyyntöä latauksen jälkeen". | "Every receipt, photo and message goes into a real graph database, Relate, compiled to WebAssembly and running in this tab. Zero requests. Nothing leaves the laptop." |
-| 20–30 s | Click **🧣 Missä on TJ:n huivi?** The 5-hop path lights up gold, the scarf and the lost-and-found box red. Point at the Cypher in the engine panel and the "1 riviä · 12 ms" line. | "Where is the CEO's scarf? A five-hop path, each hop backed by evidence, in a dozen milliseconds." |
-| 30–38 s | Click **🕚 Kuka valehtelee kotiinlähdöstä?** Make and Riikka turn red, Sanna green. | "Who lied about going home? The timestamps disagree with two of the stories." |
-| 38–45 s | Click **🎤 Kenen idea jatkot oikeasti oli?** The message chain lights up back to Tuula's e-mail. Optionally click **Näytä suoritussuunnitelma (PROFILE)** for one second. | "And whose idea was the after-party? Follow the replies back to the root cause: the CEO's own e-mail." |
-| 45–60 s | Click **🔥 Tuhoa todisteet (Wipe RAM)**. The graph turns red and vanishes, the log shows `MATCH (n) DETACH DELETE n`, the count check returns 0, then `db.free()` and the "null pointer passed to rust" error. Full-screen card: "What happens in WASM, stays in RAM." | "Destroy the evidence. What happens in WASM, stays in RAM." |
+| 0–5 s | Hero: "Mitä hittoa pikkujouluissa tapahtui?" and the Sunday WhatsApp messages. Below, the dark winter-night graph stage is empty; the slim strip at its bottom shows a green dot, "Relate 1.4.0 · WASM", 0 nodes, 0 network requests. | "Sunday morning. Eight colleagues, three versions of Friday night, one missing scarf." |
+| 5–15 s | Click **🎄 Lataa Fiktio Oy:n pikkujoulut**. Nodes pop in step by step (people, places, receipts, messages) while the bottom strip flashes each `CREATE`. Briefly show DevTools Network: nothing new. | "Every receipt, photo and message goes into a real graph database, Relate, running in this browser tab. Zero requests. Nothing leaves the laptop." |
+| 15–32 s | Task **🧣 Missä on TJ:n huivi?** Mash **🤯 Muistele kovemmin!** five times. Each press: the screen shakes, a glowing dot travels one relationship, the caption on top shows the exact pattern Relate matched (`(cur)-[:HANDED]->(seuraava)` → 1 row, ~1 ms) and a hung-over memory appears in the trail. | "Remembering is hard. A graph database just walks one relationship at a time: narikka, Make, Jere, the mic stand… and the lost-and-found box." |
+| 32–42 s | Task **🕚 Kuka valehtelee kotiinlähdöstä?** Mash a few times: claims light up, then the receipts that contradict them turn red; Sanna turns green. | "Who lied about going home? The receipts disagree with two of the stories." |
+| 42–50 s | Task **🎤 Kenen idea jatkot oikeasti oli?** Click **⚡ Anna Relaten ratkaista kerralla**: the whole chain lights up in one go, back to the CEO's own e-mail. Click the bottom strip to slide open the **Konepelti** drawer for a second (Cypher, 1 row, ~9 ms, PROFILE). | "Or skip the hangover: one multi-hop query finds the root cause in milliseconds. It was the CEO's idea." |
+| 50–60 s | Close the drawer, click **🔥 Tuhoa todisteet (Wipe RAM)**. Nodes burn away, the strip turns red ("kanta tuhottu"), full-screen card: "What happens in WASM, stays in RAM." | "Destroy the evidence. What happens in WASM, stays in RAM." |
 
 ## LinkedIn post ending (suggested)
 
@@ -24,8 +24,7 @@ The page works in Finnish; add English subtitles for an international LinkedIn a
 
 ## Shot checklist
 
-- The answer box and the engine log show the same numbers; keep both in frame for at least one question.
-- If you want a "user can add a clue" beat: open **Kirjoita oma Cypher-kysely**, click
-  **➕ Uusi vihje: Sanna nakkikioskilla 01.10**, then re-run "Kuka valehtelee". Sanna turns red too.
-  It adds about 8 s; drop the PROFILE beat to make room.
+- The caption on top of the graph and the bottom strip show what Relate ran on every press; keep them in frame.
+- Optional "user can add a clue" beat: open the Konepelti drawer → **Kirjoita oma Cypher-kysely** →
+  **➕ Uusi vihje: Sanna nakkikioskilla 01.10**, then redo the "Kuka valehtelee" task. Sanna turns red too.
 - All people, places and the company are fictional. Keep it that way in the post text.

@@ -141,12 +141,16 @@ Live: https://panualaluusua.fi/oulu-follow-the-money/pikkujoulut/
 
 - **Load** runs nine Cypher statements into `new RelateDb()` (`:memory:`); the graph view is drawn from
   `MATCH` queries against the database, not from a JavaScript array.
-- Three question buttons run a time-ordered multi-hop path (`[:HANDED*1..8]` with an `all()` ordering predicate),
-  contradiction detection on timestamps (`e.t > c.left_at + duration('PT30M')`) and a root-cause walk up a
+- Three Sunday-morning tasks. **Muistele kovemmin!** ("remember harder") runs one small Cypher query per press that
+  walks a single relationship further (for example `(cur)-[:HANDED]->(seuraava)`), so you watch the database traverse
+  the graph hop by hop. **Ratkaise kerralla** runs the equivalent multi-hop query instead: a time-ordered path,
+  contradiction detection on timestamps (`e.t > c.left_at + duration('PT30M')`) or a root-cause walk up a
   `REPLY_TO|INSPIRED_BY` chain.
-- The **Relate engine panel** logs every statement the page sends: Cypher, parameters, row count, parse/plan/execute
-  timings and plan-cache status from Relate's result envelope, write stats, an optional `PROFILE` operator tree,
-  the Relate version from `dbms.components()`, WASM memory and a live count of network requests since load (stays 0).
+- The graph is drawn as SVG from `MATCH` results and lights up the nodes and relationships each query returned.
+- A slim strip under the graph shows the last statement, rows, time and network requests since load (stays 0).
+  It opens the **Relate engine drawer**: every statement with parameters, parse/plan/execute timings and plan-cache status
+  from Relate's result envelope, write stats, an optional `PROFILE` operator tree, the Relate version from
+  `dbms.components()` and WASM memory.
 - **Wipe RAM** runs `MATCH (n) DETACH DELETE n`, checks the count, calls `db.free()` and shows the error you get
   when querying the freed database.
 - 60-second video script: [docs/pikkujoulut-video.md](docs/pikkujoulut-video.md).
