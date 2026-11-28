@@ -1,0 +1,47 @@
+{
+  "_note": "Backlog the planner splits among subagents. `expected` is a hand-labelled answer key used only by eval.py; it is never loaded into the graph.",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add Hilma national procurement notices",
+      "description": "Fetch national (Hilma) award notices for Oulu, Liminka, Ii and the wellbeing services county, so suppliers that won a national tender also get a WON link. New source next to TED, new selectable fetch part, notices into the graph.",
+      "depends_on": [],
+      "expected": ["etl/sources.py", "etl/fetch.py", "etl/build_graph.py", ".github/workflows/fetch-data.yml"]
+    },
+    {
+      "id": "T2",
+      "title": "Add YTJ company groups",
+      "description": "Look up each supplier's business ID in the YTJ register and add parent company / group nodes so spend can be rolled up to corporate groups. Show the group in the browser explorer side panel.",
+      "depends_on": [],
+      "expected": ["etl/sources.py", "etl/fetch.py", "etl/build_graph.py", "etl/export_web.py", "web/graphdb.js", "web/app.js"]
+    },
+    {
+      "id": "T3",
+      "title": "Replace hashed trigram embedding with a real multilingual model",
+      "description": "Name search misses synonyms. Swap the hashed character trigram vectors for a small multilingual sentence embedding model for units, accounts and notices, and keep the browser vector search working.",
+      "depends_on": [],
+      "expected": ["etl/embed.py", "web/embed.js", "etl/build_graph.py", "web/graphdb.js", "web/app.js"]
+    },
+    {
+      "id": "T4",
+      "title": "Show supplier business ID and a YTJ link in the side panel",
+      "description": "When a supplier node is clicked in the explorer, show its Y-tunnus and a link to the public YTJ page, but never for aggregated sole traders.",
+      "depends_on": [],
+      "expected": ["web/app.js"]
+    },
+    {
+      "id": "T5",
+      "title": "Update the ohiostot story with national tenders",
+      "description": "Rerun story 1 (machine-work accounts share going to suppliers with an award) counting Hilma awards too, and update the caveat text.",
+      "depends_on": ["T1"],
+      "expected": ["queries/01_ohiostot_followup.cypher", "etl/stories.py", "README.md"]
+    },
+    {
+      "id": "T6",
+      "title": "Record the demo video",
+      "description": "Record the 1:45 demo following the script, after the stories are final.",
+      "depends_on": ["T5"],
+      "expected": ["docs/demo-script.md"]
+    }
+  ]
+}
