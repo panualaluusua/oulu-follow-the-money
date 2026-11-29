@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pikkujoulu-Rashomon</title>
+<meta name="description" content="Krapulainen sunnuntaiaamu, kahdeksan versiota illasta ja kadonnut huivi. Relate-graafitietokanta muistelee hyppy kerrallaan suoraan selaimessa: data ei poistu koneeltasi.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap row">
+    <span class="brand">🎄 Pikkujoulu-Rashomon</span>
+    <span class="sub">Fiktio Oy · pe 27.11. · kaikki henkilöt ja tapahtumat ovat keksittyjä</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Mitä hittoa pikkujouluissa tapahtui?</h1>
+      <p class="lede">Sunnuntaiaamu, pää hajoaa ja WhatsApp-ryhmä on täynnä ristiriitaisia tarinoita. Ladataan kaikki kuitit, kuvat ja viestit graafitietokantaan ja muistellaan, hyppy kerrallaan.</p>
+      <div class="cta">
+        <button id="load" class="btn big" disabled>Ladataan Relatea…</button>
+      </div>
+      <p class="note">Ei kirjautumista, ei API-avainta, ei palvelinta. Tietokanta on <a href="https://github.com/relatedb/relate">Relate</a>, käännetty WebAssemblyksi ja ajossa tässä välilehdessä.</p>
+    </div>
+    <div class="chat" id="sunday"></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <svg id="stage-svg" role="img" aria-label="Pikkujoulujen graafi">
+      <defs>
+        <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+      <g id="g-edges"></g>
+      <g id="g-nodes"></g>
+      <g id="g-elabels"></g>
+    </svg>
+    <div class="lights" aria-hidden="true"></div>
+    <div id="empty" class="empty"><div>🌙<br>Kanta on tyhjä.<br><small>Paina <b>Lataa</b> ja katso, kun graafi rakentuu.</small></div></div>
+
+    <div class="card tasks" id="tasks"></div>
+    <div class="card trail" id="trail" hidden></div>
+    <div class="card nodeinfo" id="nodeinfo" hidden></div>
+    <div class="hopcap" id="hopcap" hidden></div>
+    <div id="tip" class="tip" hidden></div>
+    <div class="legend" id="legend"></div>
+
+    <button class="tick" id="tick" data-open-engine title="Avaa konepelti: kaikki kyselyt">
+      <span class="dot" id="dot"></span>
+      <span class="tv" id="tick-ver">Relate</span>
+      <span class="tn" id="tick-n">0 solmua</span>
+      <span class="tnet" id="tick-net">0 verkkopyyntöä</span>
+      <span class="tq"></span><span class="tr"></span>
+      <span class="open">Konepelti ↗</span>
+    </button>
+  </section>
+
+  <details class="howto">
+    <summary>Miten tämä toimii?</summary>
+    <p>Lataus ajaa yksitoista Cypher-lausetta selaimen Relate-kantaan (<code>new RelateDb()</code>, tallennustila <code>:memory:</code>). Graafi piirretään kyselemällä kannasta solmut ja suhteet.</p>
+    <p><b>Muistele kovemmin!</b> ajaa joka painalluksella yhden pienen kyselyn, joka seuraa yhtä suhdetta eteenpäin, esimerkiksi <code>(cur)-[:HANDED]-&gt;(seuraava)</code>. Juuri näin graafikanta toimii: se ei etsi taulukoista, vaan kävelee solmusta naapuriin. <b>Ratkaise kerralla</b> tekee saman yhdellä monihyppyisellä kyselyllä, tyypillisesti muutamassa millisekunnissa.</p>
+    <p>Sama arkkitehtuuri sopii vakavampaan työhön: sisäinen auditointi, sopimusten ristiriitojen etsintä tai viranomaisdata silloin, kun yksikään tavu ei saa lähteä pilveen.</p>
+  </details>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="engine" id="engine" aria-label="Relate-konepelti">
+  <div class="eh">
+    <div class="title"><span>⚙️ Relate-konepelti</span><button class="x" id="engine-close" aria-label="Sulje">×</button></div>
+    <div class="ver" id="ver">käynnistetään WASM…</div>
+  </div>
+  <div class="meters">
+    <div><b id="m-nodes">–</b><span>solmua</span></div>
+    <div><b id="m-rels">–</b><span>suhdetta</span></div>
+    <div><b id="m-q">0</b><span>kyselyä</span></div>
+    <div><b id="m-mem">–</b><span>WASM-muisti</span></div>
+    <div class="net"><b id="m-net">–</b><span>verkkopyyntöä latauksen jälkeen</span></div>
+  </div>
+  <div class="log" id="log"></div>
+  <details class="own" id="own">
+    <summary>Kirjoita oma Cypher-kysely</summary>
+    <div class="chips" id="chips"></div>
+    <textarea id="cq" spellcheck="false">MATCH (p:Person)<-[:SHOWS]-(e:Evidence)-[:AT]->(pl:Place)
+RETURN p.name AS kuka, count(e) AS havaintoja, collect(DISTINCT pl.name) AS missä
+ORDER BY havaintoja DESC</textarea>
+    <button id="runcq" class="btn small">Aja kannassa</button>
+  </details>
+</aside>
+
+<footer class="wrap foot">
+  <p>Fiktiivinen demo. Relate-graafitietokanta (Apache-2.0) WebAssemblynä. Koodi: <a href="https://github.com/panualaluusua/oulu-follow-the-money/tree/main/web/pikkujoulut">GitHub</a>. Saman tekijän vakava versio: <a href="../">Oulu follow the money</a>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
