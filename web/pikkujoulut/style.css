@@ -91,7 +91,7 @@ svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dash
 .tasks { left: 14px; top: 22px; width: 360px; padding: 10px; display: grid; gap: 6px; }
 .tasks .tt { font-weight: 700; font-size: 13px; color: var(--ndim); text-transform: uppercase; letter-spacing: .06em; padding: 0 4px 2px; }
 .task { display: flex; align-items: center; gap: 10px; text-align: left; font: 600 15px system-ui, sans-serif; color: var(--nink);
-  background: rgba(255,255,255,.05); border: 1px solid var(--glass-line); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+  background: rgba(255,255,255,.05); border: 1px solid var(--glass-line); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
 .task:hover:not(:disabled) { background: rgba(255,255,255,.1); }
 .task:disabled { opacity: .45; cursor: default; }
 .task.on { border-color: #ffd166; box-shadow: 0 0 0 2px #ffd16644; }
@@ -99,7 +99,7 @@ svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dash
 .task.done .cb { background: #3ddc84; border-color: #3ddc84; color: #0b1020; }
 .task.done { color: var(--ndim); }
 
-.trail { left: 14px; top: 246px; bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
+.trail { left: 14px; top: var(--trail-top, 322px); bottom: 58px; width: 360px; padding: 10px 12px; display: flex; flex-direction: column; }
 .trail .th { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .trail ol { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1; display: grid; gap: 8px; align-content: start; }
 .st { position: relative; padding: 7px 10px 7px 14px; border-radius: 10px; background: rgba(255,255,255,.05); animation: slidein .45s ease-out both; line-height: 1.4; }
@@ -228,3 +228,21 @@ svg.dim .edge.hl { opacity: 1; stroke: var(--hc); stroke-width: 3.5; stroke-dash
 .chip { background: var(--eng-code); color: var(--eng-ink); border: 1px solid var(--eng-line); border-radius: 999px; padding: 3px 9px; font: 12px system-ui, sans-serif; cursor: pointer; }
 
 .foot { color: var(--muted); font-size: 14px; padding-top: 10px; padding-bottom: 30px; }
+.agentbtn { margin-top: 2px; font: 700 14px system-ui, sans-serif; color: #0b1020; background: linear-gradient(180deg, #8ec5ff, #5a9cf0); border: 0; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.agentbtn:disabled { opacity: .45; cursor: default; }
+.st.agent::before { background: #8ec5ff; }
+.st.tool .hop { color: #8ec5ff; background: rgba(142, 197, 255, .12); }
+.st .call { display: block; font-size: 11.5px; color: var(--nink); background: rgba(0,0,0,.3); border-radius: 6px; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .call .k { color: #ff9e64; } .st .call .s { color: #9ece6a; } .st .call .p { color: #bb9af7; } .st .call .l { color: #7dcfff; }
+.memo { margin: 6px 0; padding-left: 18px; font-size: 13.5px; }
+.memo li { margin: 3px 0; }
+@media (max-width: 900px) { .trail { top: auto; } }
+.trail ol > li { min-width: 0; overflow-wrap: anywhere; }
+.chat { max-height: 340px; overflow-y: auto; }
+
+/* language toggle */
+.langs { margin-left: auto; display: inline-flex; gap: 2px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 2px; }
+.langs a { color: inherit; opacity: .65; text-decoration: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.langs a.on { opacity: 1; background: rgba(255,255,255,.14); }
+.hero .pk { font-size: 13px; opacity: .7; margin: -6px 0 14px; }
+.hero .pk:empty { display: none; }
